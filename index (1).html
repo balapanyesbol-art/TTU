@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ТТӨ ээлжийн ажилчид</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm station roster, practical, read on a phone at the yard.
+   IDEA: the shift board in a station office — a coloured tab per shift, a card per person.
+   PICTURE: the roster itself; shift tabs as signal-coloured plates, faces/initials large.
+   COLOUR and TYPE: white ground, ink #101418, slate; one colour per shift; Manrope.
+   LAYOUT: title + counts, shift plates, search, card grid; one column on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f8,#101418);--card:light-dark(#fff,#181d23);--ink:light-dark(#101418,#e9edf1);--mut:light-dark(#5b6670,#9aa6b1);--line:light-dark(#dfe4e9,#2a323b);--acc:#ffd84a;
+--sA:#1f6fd1;--sB:#0f8a5f;--sV:#c2410c;--sG:#7c3aed;--sT:#0e7490;--sS:#64748b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,44px) max(4vw,14px);max-width:1280px;margin:0 auto}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.band{padding-bottom:8px}
+h1{font-size:clamp(28px,4.4vw,46px);line-height:1.05;margin:0 0 6px;text-wrap:balance;font-weight:800}
+.sub{color:var(--mut);margin:0}
+.kpis{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:18px}
+.kpi b{display:block;font-size:30px;line-height:1.1;font-weight:800}
+.kpi span{color:var(--mut);font-size:14px}
+.kpi.hl b{background:var(--acc);color:#101418;padding:0 8px;border-radius:6px;width:fit-content}
+</style>
+<header class="band">
+  <h1>Тавантолгой өртөө — ээлжийн ажилчид</h1>
+  <p class="sub" id="sub">АТЛХ-ийн ажилтнууд ээлж ээлжээр</p>
+  <div class="kpis" id="kpis"></div>
+</header>
+
+<style>
+.plates{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.plate{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;text-align:left;cursor:pointer;min-height:64px;display:flex;flex-direction:column;justify-content:space-between}
+.plate .n{font-weight:800;font-size:16px;line-height:1.15}
+.plate .c{color:var(--mut);font-size:13px}
+.plate[aria-selected=true]{border-color:var(--sc);background:var(--sc);color:#fff}
+.plate[aria-selected=true] .c{color:#ffffffd0}
+.plate::before{content:"";display:block;width:22px;height:5px;border-radius:3px;background:var(--sc);margin-bottom:6px}
+.plate[aria-selected=true]::before{background:#fff}
+@media(max-width:860px){.plates{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:520px){.plates{grid-template-columns:repeat(3,minmax(0,1fr))}.plate{min-height:56px;padding:8px}}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+.tools input{flex:1 1 260px;height:46px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 14px;font-size:16px}
+.btn{height:46px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:700}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.del{color:#c81e1e;border-color:#c81e1e55}
+.note{font-size:14px;color:var(--mut);margin:12px 0 0}
+.status{margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--card);border:1px dashed var(--line);color:var(--mut)}
+</style>
+<section class="band" style="padding-top:12px;padding-bottom:4px">
+  <div class="plates" id="plates" role="tablist" aria-label="Ээлж"></div>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Нэр, албан тушаал, утасаар хайх" aria-label="Хайх">
+      </div>
+    <p class="note" id="upd"></p>
+</section>
+
+<style>
+.shiftHead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:22px 0 12px}
+.shiftHead h2{margin:0;font-size:24px;line-height:1.1}
+.shiftHead span{color:var(--mut);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 14px;position:relative}
+.av{width:72px;height:72px;border-radius:50%;object-fit:cover;display:grid;place-items:center;font-weight:800;font-size:24px;color:#fff;background:var(--sc);grid-row:span 2}
+.nm{font-weight:800;font-size:17px;line-height:1.2;padding-right:40px}
+.nm small{display:block;font-weight:600;color:var(--mut);font-size:14px}
+.ti{font-size:14px;line-height:1.35}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:20px;background:var(--acc);color:#101418;margin-top:4px}
+.tag.new{background:#d7f5e6;color:#0f5c3f}
+.facts{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;margin:10px 0 0;font-size:14px;border-top:1px solid var(--line);padding-top:10px}
+.facts dt{color:var(--mut)}.facts dd{margin:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.facts a{color:inherit;text-decoration-color:var(--sc);text-underline-offset:3px}
+.rem{grid-column:1/-1;font-size:13px;color:var(--mut);margin-top:6px}
+.edit{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:18px}
+.empty{color:var(--mut);padding:20px 0}
+</style>
+<main class="band" style="padding-top:0" id="list"></main>
+
+
+<script>
+/* ===== АЖИЛЧДЫН МЭДЭЭЛЭЛ — энд засна =====
+  shift: A=А ээлж, B=Б ээлж, V=В ээлж, G=Г ээлж, T=Тооцооны хэсэг, S=Суурин
+  photo: photos хавтсанд байрлуулсан зургийн нэр, жишээ нь "s000.jpg" (хоосон бол эхний үсэг гарна)
+  Огноог 2026.07.02 хэлбэрээр бичнэ. Мөр бүрийн төгсгөлд таслал (,) байх ёстой. */
+const UPDATED="2026.12.07";
+const STAFF=[
+{
+"shift": "A",
+"ovog": "Батмөнх",
+"ner": "Сарантуяа",
+"title": "Ачааны диспетчер",
+"phone": "99145519",
+"hired": "2025.05.21",
+"vacStart": "2026.07.02",
+"vacEnd": "2026.08.03",
+"vac2027": "2027.03",
+"note": "",
+"id": "s000",
+"photo": ""
+},
+{
+"shift": "A",
+"ovog": "Насанбат",
+"ner": "Саранцэцэг",
+"title": "Ахлах ачаа вагон хүлээлцэгч",
+"phone": "99686624",
+"hired": "2025.05.21",
+"vacStart": "2026.08.12",
+"vacEnd": "2026.09.08",
+"vac2027": "2027.06",
+"note": "",
+"id": "s001",
+"photo": ""
+},
+{
+"shift": "A",
+"ovog": "Мөнхбаяр",
+"ner": "Мөнхгэрэл",
+"title": "Талбайн ахлах зохицуулагч /туршилт/",
+"phone": "88085659",
+"hired": "2026.08.12",
+"vacStart": "",
+"vacEnd": "",
+"vac2027": "2027.03",
+"note": "Шинээр орсон, ээлжийн амралт аваагүй",
+"id": "s002",
+"photo": ""
+},
+{
+"shift": "A",
+"ovog": "Дашбямба",
+"ner": "Хүчитбаатар",
+"title": "Ачаа вагон хүлээлцэгч",
+"phone": "99535484",
+"hired": "2024.10.08",
+"vacStart": "2026.03.25",
+"vacEnd": "2026.04.22",
+"vac2027": "2027.02",
+"note": "",
+"id": "s003",
+"photo": ""
+},
+{
+"shift": "A",
+"ovog": "Гэрэлт-Од",
+"ner": "Гэрэлчимэг",
+"title": "Ачаа вагон хүлээлцэгч",
+"phone": "86111263",
+"hired": "2025.11.12",
+"vacStart": "2026.11.04",
+"vacEnd": "",
+"vac2027": "2027.07",
+"note": "",
+"id": "s004",
+"photo": ""
+},
+{
+"shift": "A",
+"ovog": "Батболд",
+"ner": "Өсөхбаяр",
+"title": "Ачаа вагон хүлээлцэгч",
+"phone": "88819064",
+"hired": "2025.05.21",
+"vacStart": "2026.03.25",
+"vacEnd": "2026.04.22",
+"vac2027": "2027.03",
+"note": "",
+"id": "s005",
+"photo": ""
+},
+{
+"shift": "A",
+"ovog": "Цэнджав",
+"ner": "Уянга",
+"title": "Ачаа вагон хүлээлцэгч",
+"phone": "88240999",
+"hired": "2026.03.25",
+"vacStart": "",
+"vacEnd": "",
+"vac2027": "2027.01.27",
+"note": "Шинээр орсон, ээлжийн амралт аваагүй",
+"id": "s006",
+"photo": ""
+},
+{
+"shift": "A",
+"ovog": "Лхагва",
+"ner": "Номинзул",
+"title": "Ачаа вагон хүлээлцэгч",
+"phone": "80852554",
+"hired": "2025.09.10",
+"vacStart": "2026.09.09",
+"vacEnd": "2026.10.09",
+"vac2027": "",
+"note": "1 сард декрит авна",
+"id": "s007",
+"photo": ""
+},
+{
+"shift": "A",
+"ovog": "Цэрэндорж",
+"ner": "Тунгалаг",
+"title": "Гаалийн бүртгэгдсэн мэргэжилтэн",
+"phone": "98838883",
+"hired": "2025.09.29",
+"vacStart": "2026.10.08",
+"vacEnd": "2026.11.04",
+"vac2027": "2026.06",
+"note": "",
+"id": "s008",
+"photo": ""
+},
+{
+"shift": "A",
+"ovog": "Эрдэнэбат",
+"ner": "Ариунболд",
+"title": "Гаалийн бүртгэгдсэн мэргэжилтэн /гэрээт/",
+"phone": "94731852",
+"hired": "2026.02.06",
+"vacStart": "2026.11.04",
+"vacEnd": "",
+"vac2027": "2027.08",
+"note": "",
+"id": "s009",
+"photo": ""
+},
+{
+"shift": "A",
+"ovog": "Сүхбаатар",
+"ner": "Пунцагчарив",
+"title": "Чингэлэг ачигчийн оператор",
+"phone": "86093897",
+"hired": "2025.05.21",
+"vacStart": "2026.02.25",
+"vacEnd": "2026.03.27",
+"vac2027": "2027.06",
+"note": "",
+"id": "s010",
+"photo": ""
+},
+{
+"shift": "A",
+"ovog": "Цэдэвсүрэн",
+"ner": "Мөнх-Од",
+"title": "Чингэлэг ачигчийн оператор",
+"phone": "89059999",
+"hired": "2025.05.21",
+"vacStart": "2026.01.28",
+"vacEnd": "2026.02.25",
+"vac2027": "2027.05",
+"note": "",
+"id": "s011",
+"photo": ""
+},
+{
+"shift": "A",
+"ovog": "Милтойвгой",
+"ner": "Гантулга",
+"title": "Чингэлэг ачигчийн оператор",
+"phone": "90516060",
+"hired": "2025.09.24",
+"vacStart": "2026.09.09",
+"vacEnd": "2026.10.09",
+"vac2027": "2027.07",
+"note": "",
+"id": "s012",
+"photo": ""
+},
+{
+"shift": "A",
+"ovog": "Лувсандорж",
+"ner": "Баярсайхан",
+"title": "Чингэлэг ачигчийн оператор",
+"phone": "88093692",
+"hired": "",
+"vacStart": "",
+"vacEnd": "",
+"vac2027": "",
+"note": "",
+"id": "s013",
+"photo": ""
+},
+{
+"shift": "A",
+"ovog": "Баттулга",
+"ner": "Батбаяр",
+"title": "Чингэлэг ачигчийн оператор",
+"phone": "88015118",
+"hired": "2026.04.22",
+"vacStart": "",
+"vacEnd": "",
+"vac2027": "2027.02",
+"note": "Шинээр орсон, ээлжийн амралт аваагүй",
+"id": "s014",
+"photo": ""
+},
+{
+"shift": "A",
+"ovog": "Рагчаа",
+"ner": "Дорждавга",
+"title": "Оосорлогч, дохиочин",
+"phone": "99620070",
+"hired": "2025.08.20",
+"vacStart": "2026.07.01",
+"vacEnd": "2026.08.06",
+"vac2027": "2027.04",
+"note": "",
+"id": "s015",
+"photo": ""
+},
+{
+"shift": "A",
+"ovog": "Нямдаваа",
+"ner": "Мөнхбат",
+"title": "Оосорлогч, дохиочин",
+"phone": "85875280",
+"hired": "2025.05.21",
+"vacStart": "2026.05.20",
+"vacEnd": "2026.06.12",
+"vac2027": "2027.04",
+"note": "",
+"id": "s016",
+"photo": ""
+},
+{
+"shift": "A",
+"ovog": "Баяндалай",
+"ner": "Дашням",
+"title": "Оосорлогч, дохиочин",
+"phone": "94151319",
+"hired": "2025.08.28",
+"vacStart": "2026.06.17",
+"vacEnd": "2026.07.08",
+"vac2027": "2027.03",
+"note": "",
+"id": "s017",
+"photo": ""
+},
+{
+"shift": "A",
+"ovog": "Баасанжав",
+"ner": "Батжаргал",
+"title": "Оосорлогч, дохиочин",
+"phone": "89252710",
+"hired": "2026.01.07",
+"vacStart": "2026.11.04",
+"vacEnd": "",
+"vac2027": "2027.09",
+"note": "",
+"id": "s018",
+"photo": ""
+},
+{
+"shift": "B",
+"ovog": "Батзориг",
+"ner": "Амартүвшин",
+"title": "Ачааны диспетчер",
+"phone": "86186826",
+"hired": "2025.05.21",
+"vacStart": "2026.07.29",
+"vacEnd": "2026.08.21",
+"vac2027": "2027.08",
+"note": "",
+"id": "s019",
+"photo": ""
+},
+{
+"shift": "B",
+"ovog": "Оюунчимэг",
+"ner": "Отгонгэрэл",
+"title": "Ахлах ачаа вагон хүлээлцэгч",
+"phone": "99209767",
+"hired": "2025.10.20",
+"vacStart": "2026.10.14",
+"vacEnd": "2026.11.04",
+"vac2027": "2027.08",
+"note": "",
+"id": "s020",
+"photo": ""
+},
+{
+"shift": "B",
+"ovog": "Мягмар",
+"ner": "Билгүүн",
+"title": "Ахлах ачаа вагон хүлээлцэгч",
+"phone": "86670504",
+"hired": "",
+"vacStart": "",
+"vacEnd": "",
+"vac2027": "",
+"note": "",
+"id": "s021",
+"photo": ""
+},
+{
+"shift": "B",
+"ovog": "Баттогоо",
+"ner": "Будбазар",
+"title": "Талбайн ахлах зохицуулагч",
+"phone": "99003230",
+"hired": "2025.05.21",
+"vacStart": "2026.01.21",
+"vacEnd": "2026.02.25",
+"vac2027": "2026.12",
+"note": "12-р сард эчнээ хичээлтэй",
+"id": "s022",
+"photo": ""
+},
+{
+"shift": "B",
+"ovog": "Наранбаатар",
+"ner": "Ганбаатар",
+"title": "Ачаа вагон хүлээлцэгч",
+"phone": "95122292",
+"hired": "2025.05.21",
+"vacStart": "2026.02.10",
+"vacEnd": "2026.03.16",
+"vac2027": "2027.01.06",
+"note": "",
+"id": "s023",
+"photo": ""
+},
+{
+"shift": "B",
+"ovog": "Гантөмөр",
+"ner": "Эрдэнэ-очир",
+"title": "Ачаа вагон хүлээлцэгч",
+"phone": "99782700",
+"hired": "2025.08.28",
+"vacStart": "2026.07.22",
+"vacEnd": "2026.08.25",
+"vac2027": "2027.08",
+"note": "",
+"id": "s024",
+"photo": ""
+},
+{
+"shift": "B",
+"ovog": "Бямбаахүү",
+"ner": "Дэлгэрмаа",
+"title": "Ачаа вагон хүлээлцэгч",
+"phone": "95022366",
+"hired": "2025.11.07",
+"vacStart": "2026.08.19",
+"vacEnd": "2026.09.08",
+"vac2027": "2027.07",
+"note": "",
+"id": "s025",
+"photo": ""
+},
+{
+"shift": "B",
+"ovog": "Дөш",
+"ner": "Билгүүн",
+"title": "Ачаа вагон хүлээлцэгч /туршилт/",
+"phone": "95635156",
+"hired": "2026.09.16",
+"vacStart": "",
+"vacEnd": "",
+"vac2027": "2027.05",
+"note": "Шинээр орсон, ээлжийн амралт аваагүй",
+"id": "s026",
+"photo": ""
+},
+{
+"shift": "B",
+"ovog": "Уртнасан",
+"ner": "Сарантуяа",
+"title": "Ачаа вагон хүлээлцэгч",
+"phone": "86824402",
+"hired": "2025.10.20",
+"vacStart": "2026.09.09",
+"vacEnd": "2026.09.22",
+"vac2027": "2027.05",
+"note": "",
+"id": "s027",
+"photo": ""
+},
+{
+"shift": "B",
+"ovog": "Энхтайван",
+"ner": "Тулга",
+"title": "Гаалийн бүртгэгдсэн мэргэжилтэн",
+"phone": "99010028",
+"hired": "2025.05.21",
+"vacStart": "2026.04.29",
+"vacEnd": "2026.05.06",
+"vac2027": "2027.07",
+"note": "",
+"id": "s028",
+"photo": ""
+},
+{
+"shift": "B",
+"ovog": "Батжаргал",
+"ner": "Хулан",
+"title": "Гаалийн бүртгэгдсэн мэргэжилтэн /гэрээт/",
+"phone": "89993993",
+"hired": "2026.03.13",
+"vacStart": "2026.12.09",
+"vacEnd": "2026.12.30",
+"vac2027": "2027.09",
+"note": "",
+"id": "s029",
+"photo": ""
+},
+{
+"shift": "B",
+"ovog": "Энхбат",
+"ner": "Энхдэлгэр",
+"title": "Чингэлэг ачигчийн оператор",
+"phone": "88738874",
+"hired": "2025.11.14",
+"vacStart": "2026.10.07",
+"vacEnd": "2026.11.17",
+"vac2027": "2027.07",
+"note": "",
+"id": "s030",
+"photo": ""
+},
+{
+"shift": "B",
+"ovog": "Бямбаа",
+"ner": "Жамъяандорж",
+"title": "Чингэлэг ачигчийн оператор",
+"phone": "88897016",
+"hired": "",
+"vacStart": "",
+"vacEnd": "",
+"vac2027": "",
+"note": "",
+"id": "s031",
+"photo": ""
+},
+{
+"shift": "B",
+"ovog": "Нармандах",
+"ner": "Гантулга",
+"title": "Чингэлэг ачигчийн оператор",
+"phone": "88091782",
+"hired": "2025.11.21",
+"vacStart": "2026.11.11",
+"vacEnd": "",
+"vac2027": "2027.08",
+"note": "",
+"id": "s032",
+"photo": ""
+},
+{
+"shift": "B",
+"ovog": "Чулуунтогтох",
+"ner": "Пүрэвдагва",
+"title": "Чингэлэг ачигчийн оператор",
+"phone": "95012521 88772521",
+"hired": "2026.04.15",
+"vacStart": "",
+"vacEnd": "",
+"vac2027": "2027.01.06",
+"note": "Шинээр орсон, ээлжийн амралт аваагүй",
+"id": "s033",
+"photo": ""
+},
+{
+"shift": "B",
+"ovog": "Дашзэвэг",
+"ner": "Рэнцэнсодном",
+"title": "Чингэлэг ачигчийн оператор",
+"phone": "88145099",
+"hired": "2026.10.14",
+"vacStart": "",
+"vacEnd": "",
+"vac2027": "",
+"note": "Шинээр орсон, ээлжийн амралт аваагүй",
+"id": "s034",
+"photo": ""
+},
+{
+"shift": "B",
+"ovog": "Жанчивдорж",
+"ner": "Батбаатар",
+"title": "Чингэлэг ачигчийн оператор",
+"phone": "99232380",
+"hired": "2026.04.08",
+"vacStart": "",
+"vacEnd": "",
+"vac2027": "2027.03",
+"note": "Шинээр орсон, ээлжийн амралт аваагүй",
+"id": "s035",
+"photo": ""
+},
+{
+"shift": "B",
+"ovog": "Майнасүрэн",
+"ner": "Наранбаатар",
+"title": "Оосорлогч, дохиочин",
+"phone": "91331323",
+"hired": "2025.05.21",
+"vacStart": "2026.02.04",
+"vacEnd": "2026.02.27",
+"vac2027": "2027.02",
+"note": "",
+"id": "s036",
+"photo": ""
+},
+{
+"shift": "B",
+"ovog": "Тамир",
+"ner": "Рэнчинбат",
+"title": "Оосорлогч, дохиочин",
+"phone": "80607001",
+"hired": "2025.12.16",
+"vacStart": "2026.10.14",
+"vacEnd": "2026.11.04",
+"vac2027": "2027.07",
+"note": "",
+"id": "s037",
+"photo": ""
+},
+{
+"shift": "B",
+"ovog": "Ганболд",
+"ner": "Есүхэй",
+"title": "Оосорлогч, дохиочин /туршилт/",
+"phone": "91139112",
+"hired": "2026.04.15",
+"vacStart": "",
+"vacEnd": "",
+"vac2027": "2027.01.06",
+"note": "Шинээр орсон, ээлжийн амралт аваагүй",
+"id": "s038",
+"photo": ""
+},
+{
+"shift": "V",
+"ovog": "Баяндэлгэр",
+"ner": "Дуламсүрэн",
+"title": "Ачааны диспетчер",
+"phone": "88486063",
+"hired": "2025.05.21",
+"vacStart": "2026.02.11",
+"vacEnd": "2026.03.12",
+"vac2027": "2027.06",
+"note": "",
+"id": "s039",
+"photo": ""
+},
+{
+"shift": "V",
+"ovog": "Гомбосүрэн",
+"ner": "Алтантуяа",
+"title": "Ахлах ачаа вагон хүлээлцэгч",
+"phone": "88708864",
+"hired": "2023.10.09",
+"vacStart": "2026.04.23",
+"vacEnd": "2026.05.23",
+"vac2027": "2027.07",
+"note": "",
+"id": "s040",
+"photo": ""
+},
+{
+"shift": "V",
+"ovog": "Төрмаа",
+"ner": "Энхбаяр",
+"title": "Талбайн ахлах зохицуулагч",
+"phone": "86259932",
+"hired": "2025.08.20",
+"vacStart": "2026.07.30",
+"vacEnd": "2026.08.06",
+"vac2027": "2027.01.13",
+"note": "",
+"id": "s041",
+"photo": ""
+},
+{
+"shift": "V",
+"ovog": "Баясгалан",
+"ner": "Наранхүү",
+"title": "Ачаа вагон хүлээлцэгч",
+"phone": "89997766",
+"hired": "2025.05.21",
+"vacStart": "2026.06.03",
+"vacEnd": "2026.07.03",
+"vac2027": "2027.04",
+"note": "",
+"id": "s042",
+"photo": ""
+},
+{
+"shift": "V",
+"ovog": "Гаравсүрэн",
+"ner": "Сүхбаатар",
+"title": "Ачаа вагон хүлээлцэгч",
+"phone": "93110717",
+"hired": "2025.05.21",
+"vacStart": "2026.05.06",
+"vacEnd": "2026.06.04",
+"vac2027": "2027.07",
+"note": "",
+"id": "s043",
+"photo": ""
+},
+{
+"shift": "V",
+"ovog": "Алтангэрэл",
+"ner": "Булгантамир",
+"title": "Ачаа вагон хүлээлцэгч",
+"phone": "80070904",
+"hired": "2025.05.21",
+"vacStart": "2026.01.07",
+"vacEnd": "2026.02.07",
+"vac2027": "2027.01.13",
+"note": "",
+"id": "s044",
+"photo": ""
+},
+{
+"shift": "V",
+"ovog": "Ганболд",
+"ner": "Гэрэлцэцэг",
+"title": "Ачаа вагон хүлээлцэгч",
+"phone": "90905044",
+"hired": "2025.05.21",
+"vacStart": "2026.09.23",
+"vacEnd": "2026.10.13",
+"vac2027": "2027.08",
+"note": "",
+"id": "s045",
+"photo": ""
+},
+{
+"shift": "V",
+"ovog": "Даваахүү",
+"ner": "Аззаяа",
+"title": "Ачаа вагон хүлээлцэгч /туршилт/",
+"phone": "99909622",
+"hired": "2026.10.07",
+"vacStart": "",
+"vacEnd": "",
+"vac2027": "2027.10",
+"note": "Шинээр орсон, ээлжийн амралт аваагүй",
+"id": "s046",
+"photo": ""
+},
+{
+"shift": "V",
+"ovog": "Адъяа",
+"ner": "Сугарбаатар",
+"title": "Гаалийн бүртгэгдсэн мэргэжилтэн",
+"phone": "88087408",
+"hired": "2025.05.21",
+"vacStart": "2026.05.06",
+"vacEnd": "2026.06.08",
+"vac2027": "2027.01.13",
+"note": "",
+"id": "s047",
+"photo": ""
+},
+{
+"shift": "V",
+"ovog": "Энхжаргал",
+"ner": "Өгөдэй",
+"title": "Гаалийн бүртгэгдсэн мэргэжилтэн /гэрээт/",
+"phone": "99782919",
+"hired": "2026.02.05",
+"vacStart": "2026.09.23",
+"vacEnd": "2026.10.14",
+"vac2027": "2027.04",
+"note": "",
+"id": "s048",
+"photo": ""
+},
+{
+"shift": "V",
+"ovog": "Энхбаясгалан",
+"ner": "Бат-Амгалан",
+"title": "Чингэлэг ачигчийн оператор",
+"phone": "88753552",
+"hired": "2025.05.21",
+"vacStart": "2026.01.14",
+"vacEnd": "2026.02.12",
+"vac2027": "2027.01.13",
+"note": "",
+"id": "s049",
+"photo": ""
+},
+{
+"shift": "V",
+"ovog": "Бидэръяа",
+"ner": "Нямгариг",
+"title": "Чингэлэг ачигчийн оператор",
+"phone": "99919761",
+"hired": "2025.05.21",
+"vacStart": "2026.02.11",
+"vacEnd": "2026.03.06",
+"vac2027": "2027.02",
+"note": "",
+"id": "s050",
+"photo": ""
+},
+{
+"shift": "V",
+"ovog": "Соном",
+"ner": "Отгонбаяр",
+"title": "Чингэлэг ачигчийн оператор",
+"phone": "88670817",
+"hired": "2022.02.01",
+"vacStart": "2026.04.22",
+"vacEnd": "2026.05.28",
+"vac2027": "2027.03",
+"note": "",
+"id": "s051",
+"photo": ""
+},
+{
+"shift": "V",
+"ovog": "Батбаяр",
+"ner": "Тамирбаяр",
+"title": "Чингэлэг ачигчийн оператор",
+"phone": "99466366",
+"hired": "2025.08.20",
+"vacStart": "2026.07.29",
+"vacEnd": "2026.08.26",
+"vac2027": "2027.07",
+"note": "",
+"id": "s052",
+"photo": ""
+},
+{
+"shift": "V",
+"ovog": "Нямдулам",
+"ner": "Батсайхан",
+"title": "Чингэлэг ачигчийн оператор",
+"phone": "",
+"hired": "",
+"vacStart": "",
+"vacEnd": "",
+"vac2027": "",
+"note": "",
+"id": "s053",
+"photo": ""
+},
+{
+"shift": "V",
+"ovog": "Цэрэннамжил",
+"ner": "Жигжиддагва",
+"title": "Чингэлэг ачигчийн оператор",
+"phone": "99603303",
+"hired": "2025.08.20",
+"vacStart": "2026.02.04",
+"vacEnd": "2026.03.09",
+"vac2027": "2027.06",
+"note": "",
+"id": "s054",
+"photo": ""
+},
+{
+"shift": "V",
+"ovog": "Оросоо",
+"ner": "Балжинням",
+"title": "Оосорлогч, дохиочин",
+"phone": "96680191",
+"hired": "2025.05.21",
+"vacStart": "2026.05.06",
+"vacEnd": "2026.06.15",
+"vac2027": "2027.07",
+"note": "",
+"id": "s055",
+"photo": ""
+},
+{
+"shift": "V",
+"ovog": "Баяндалай",
+"ner": "Отгонбат",
+"title": "Оосорлогч, дохиочин /туршилт/",
+"phone": "95340298",
+"hired": "",
+"vacStart": "",
+"vacEnd": "",
+"vac2027": "",
+"note": "",
+"id": "s056",
+"photo": ""
+},
+{
+"shift": "G",
+"ovog": "Есбол",
+"ner": "Балапан",
+"title": "Ачаа тээврийн техникч /туршилт/",
+"phone": "95636795",
+"hired": "2025.05.21",
+"vacStart": "2026.10.28",
+"vacEnd": "",
+"vac2027": "2026.06",
+"note": "",
+"id": "s057",
+"photo": ""
+},
+{
+"shift": "G",
+"ovog": "Алтанхуяг",
+"ner": "Төмөрбаатар",
+"title": "Ачааны диспетчер",
+"phone": "88717153",
+"hired": "2025.05.21",
+"vacStart": "2026.04.15",
+"vacEnd": "2026.05.13",
+"vac2027": "2027.01.20",
+"note": "",
+"id": "s058",
+"photo": ""
+},
+{
+"shift": "G",
+"ovog": "Лувсанцэрэн",
+"ner": "Мөнхболд",
+"title": "Талбайн ахлах зохицуулагч",
+"phone": "99003230",
+"hired": "2025.05.21",
+"vacStart": "2026.08.16",
+"vacEnd": "2026.09.28",
+"vac2027": "2027.07",
+"note": "",
+"id": "s059",
+"photo": ""
+},
+{
+"shift": "G",
+"ovog": "Золбаатар",
+"ner": "Номин-Эрдэнэ",
+"title": "Ахлах ачаа вагон хүлээлцэгч",
+"phone": "80731120",
+"hired": "2025.05.21",
+"vacStart": "2026.05.13",
+"vacEnd": "2026.06.03",
+"vac2027": "2027.03",
+"note": "",
+"id": "s060",
+"photo": ""
+},
+{
+"shift": "G",
+"ovog": "Ганбилэг",
+"ner": "Баттайван",
+"title": "Ачаа вагон хүлээлцэгч",
+"phone": "89570151",
+"hired": "2025.09.15",
+"vacStart": "2026.09.30",
+"vacEnd": "2026.10.21",
+"vac2027": "2027.06",
+"note": "",
+"id": "s061",
+"photo": ""
+},
+{
+"shift": "G",
+"ovog": "Нямцэрэн",
+"ner": "Жавзандулам",
+"title": "Ачаа вагон хүлээлцэгч",
+"phone": "89111795",
+"hired": "2025.05.21",
+"vacStart": "2026.04.15",
+"vacEnd": "2026.05.06",
+"vac2027": "2026.11",
+"note": "",
+"id": "s062",
+"photo": ""
+},
+{
+"shift": "G",
+"ovog": "Баярсайхан",
+"ner": "Үүрийнтуяа",
+"title": "Ачаа вагон хүлээлцэгч",
+"phone": "88264042",
+"hired": "2025.08.20",
+"vacStart": "2026.07.08",
+"vacEnd": "2026.08.06",
+"vac2027": "2027.02",
+"note": "",
+"id": "s063",
+"photo": ""
+},
+{
+"shift": "G",
+"ovog": "Лхагваа",
+"ner": "Энхбулаг",
+"title": "Ачаа вагон хүлээлцэгч",
+"phone": "86331836",
+"hired": "2025.10.20",
+"vacStart": "2026.09.30",
+"vacEnd": "2026.10.21",
+"vac2027": "2027.07",
+"note": "",
+"id": "s064",
+"photo": ""
+},
+{
+"shift": "G",
+"ovog": "Ариунболд",
+"ner": "Амарболд",
+"title": "Ачаа вагон хүлээлцэгч",
+"phone": "86322314",
+"hired": "2026.03.25",
+"vacStart": "",
+"vacEnd": "",
+"vac2027": "2027.01",
+"note": "Шинээр орсон, ээлжийн амралт аваагүй",
+"id": "s065",
+"photo": ""
+},
+{
+"shift": "G",
+"ovog": "Цэцэгсүрэн",
+"ner": "Энхгэрэл",
+"title": "Ачаа вагон хүлээлцэгч",
+"phone": "80733641",
+"hired": "",
+"vacStart": "2026.10.07",
+"vacEnd": "2026.10.28",
+"vac2027": "2027.05",
+"note": "",
+"id": "s066",
+"photo": ""
+},
+{
+"shift": "G",
+"ovog": "Мөнхбаяр",
+"ner": "Мөнхгэрэл",
+"title": "Гаалийн бүртгэгдсэн мэргэжилтэн",
+"phone": "88085659",
+"hired": "2026.08.12",
+"vacStart": "",
+"vacEnd": "",
+"vac2027": "2027.03",
+"note": "Хуваарьт А ээлжид ч давхар орсон байна — шалгана уу",
+"id": "s067",
+"photo": ""
+},
+{
+"shift": "G",
+"ovog": "Мөнгөнхүү",
+"ner": "Санжаасүрэн",
+"title": "Гаалийн бүртгэгдсэн мэргэжилтэн /гэрээт/",
+"phone": "88597575",
+"hired": "2026.03.13",
+"vacStart": "2026.10.28",
+"vacEnd": "2026.11.25",
+"vac2027": "2027.05",
+"note": "",
+"id": "s068",
+"photo": ""
+},
+{
+"shift": "G",
+"ovog": "Батсуурь",
+"ner": "Батжаргал",
+"title": "Чингэлэг ачигчийн оператор",
+"phone": "88057063",
+"hired": "2025.08.20",
+"vacStart": "2026.09.02",
+"vacEnd": "2026.10.08",
+"vac2027": "2027.05",
+"note": "",
+"id": "s069",
+"photo": ""
+},
+{
+"shift": "G",
+"ovog": "Батбаатар",
+"ner": "Гантулга",
+"title": "Чингэлэг ачигчийн оператор",
+"phone": "99241373",
+"hired": "2025.05.21",
+"vacStart": "2026.02.11",
+"vacEnd": "2026.03.21",
+"vac2027": "2027.06",
+"note": "",
+"id": "s070",
+"photo": ""
+},
+{
+"shift": "G",
+"ovog": "Баярмагнай",
+"ner": "Сайнхүү",
+"title": "Чингэлэг ачигчийн оператор",
+"phone": "80278711",
+"hired": "",
+"vacStart": "",
+"vacEnd": "",
+"vac2027": "",
+"note": "",
+"id": "s071",
+"photo": ""
+},
+{
+"shift": "G",
+"ovog": "Бямбадорж",
+"ner": "Мөнхжаргал",
+"title": "Чингэлэг ачигчийн оператор",
+"phone": "99067168",
+"hired": "2025.05.21",
+"vacStart": "2026.08.02",
+"vacEnd": "2026.09.08",
+"vac2027": "2027.04",
+"note": "",
+"id": "s072",
+"photo": ""
+},
+{
+"shift": "G",
+"ovog": "Бэгзээ",
+"ner": "Ганмягмар",
+"title": "Чингэлэг ачигчийн оператор",
+"phone": "80453792",
+"hired": "2025.12.17",
+"vacStart": "2026.10.01",
+"vacEnd": "2026.11.15",
+"vac2027": "2027.07",
+"note": "",
+"id": "s073",
+"photo": ""
+},
+{
+"shift": "G",
+"ovog": "Ууганбаяр",
+"ner": "Төгөлдөр",
+"title": "Оосорлогч, дохиочин",
+"phone": "89551220",
+"hired": "2025.05.21",
+"vacStart": "2026.05.27",
+"vacEnd": "2026.06.10",
+"vac2027": "2027.03",
+"note": "",
+"id": "s074",
+"photo": ""
+},
+{
+"shift": "G",
+"ovog": "Гансүх",
+"ner": "Батболд",
+"title": "Оосорлогч, дохиочин",
+"phone": "80638666",
+"hired": "2025.10.20",
+"vacStart": "2026.09.02",
+"vacEnd": "2026.09.25",
+"vac2027": "2027.05",
+"note": "",
+"id": "s075",
+"photo": ""
+},
+{
+"shift": "G",
+"ovog": "Банзрагч",
+"ner": "Отгонсугар",
+"title": "Оосорлогч, дохиочин /туршилт/",
+"phone": "98117433",
+"hired": "2026.04.15",
+"vacStart": "",
+"vacEnd": "",
+"vac2027": "2027.01.20",
+"note": "Шинээр орсон, ээлжийн амралт аваагүй",
+"id": "s076",
+"photo": ""
+},
+{
+"shift": "T",
+"ovog": "Амаржаргал",
+"ner": "Ариунтуяа",
+"title": "Тооцооны хэсгийн эрхлэгч",
+"phone": "91020204",
+"hired": "",
+"vacStart": "",
+"vacEnd": "",
+"vac2027": "",
+"note": "",
+"id": "s077",
+"photo": ""
+},
+{
+"shift": "T",
+"ovog": "Сайнжаргал",
+"ner": "Туяа",
+"title": "Тооцооны хэсгийн эрхлэгч",
+"phone": "80707071",
+"hired": "2025.05.21",
+"vacStart": "2026.06.17",
+"vacEnd": "2026.07.25",
+"vac2027": "2027.05",
+"note": "",
+"id": "s078",
+"photo": ""
+},
+{
+"shift": "T",
+"ovog": "Бат-Очир",
+"ner": "Байгалмаа",
+"title": "Ахлах тооцооны оператор",
+"phone": "88078428",
+"hired": "2025.05.21",
+"vacStart": "2026.07.15",
+"vacEnd": "2026.08.19",
+"vac2027": "2026.09",
+"note": "",
+"id": "s079",
+"photo": ""
+},
+{
+"shift": "T",
+"ovog": "Балчиндорж",
+"ner": "Байгалмаа",
+"title": "Ахлах тооцооны оператор",
+"phone": "80891373",
+"hired": "2025.05.21",
+"vacStart": "2026.02.11",
+"vacEnd": "2026.03.18",
+"vac2027": "2026.07",
+"note": "",
+"id": "s080",
+"photo": ""
+},
+{
+"shift": "T",
+"ovog": "Бадамцэрэн",
+"ner": "Навчаа",
+"title": "Тооцооны оператор",
+"phone": "96964242",
+"hired": "2025.05.21",
+"vacStart": "2026.06.10",
+"vacEnd": "2026.07.03",
+"vac2027": "2027.04",
+"note": "",
+"id": "s081",
+"photo": ""
+},
+{
+"shift": "T",
+"ovog": "Пүрэвнамжил",
+"ner": "Батжаргал",
+"title": "Тооцооны оператор",
+"phone": "86983345",
+"hired": "",
+"vacStart": "",
+"vacEnd": "",
+"vac2027": "",
+"note": "",
+"id": "s082",
+"photo": ""
+},
+{
+"shift": "T",
+"ovog": "Баяр",
+"ner": "Ариунцэцэг",
+"title": "Тооцооны оператор",
+"phone": "91202090",
+"hired": "",
+"vacStart": "",
+"vacEnd": "",
+"vac2027": "",
+"note": "",
+"id": "s083",
+"photo": ""
+},
+{
+"shift": "T",
+"ovog": "Төмөрбаатар",
+"ner": "Өнөрсайхан",
+"title": "Тооцооны оператор",
+"phone": "88073178",
+"hired": "",
+"vacStart": "",
+"vacEnd": "",
+"vac2027": "",
+"note": "",
+"id": "s084",
+"photo": ""
+},
+{
+"shift": "T",
+"ovog": "Мөнхдалай",
+"ner": "Азжаргал",
+"title": "Тооцооны оператор",
+"phone": "86065010",
+"hired": "2026.08.19",
+"vacStart": "",
+"vacEnd": "",
+"vac2027": "2027.07",
+"note": "Шинээр орсон, ээлжийн амралт аваагүй",
+"id": "s085",
+"photo": ""
+},
+{
+"shift": "T",
+"ovog": "Эрдэнэцэцэг",
+"ner": "Ариунтуяа",
+"title": "Тооцооны оператор",
+"phone": "99023112",
+"hired": "",
+"vacStart": "",
+"vacEnd": "",
+"vac2027": "",
+"note": "",
+"id": "s086",
+"photo": ""
+},
+{
+"shift": "S",
+"ovog": "Давааням",
+"ner": "Энхцэцэг",
+"title": "Ачаа вагон хүлээлцэгч /туршилт/",
+"phone": "89199510",
+"hired": "",
+"vacStart": "",
+"vacEnd": "",
+"vac2027": "",
+"note": "",
+"id": "s087",
+"photo": ""
+},
+{
+"shift": "S",
+"ovog": "Сүх",
+"ner": "Очирзул",
+"title": "Ачаа вагон хүлээлцэгч",
+"phone": "85117596",
+"hired": "2025.10.20",
+"vacStart": "2026.10.07",
+"vacEnd": "2026.10.28",
+"vac2027": "2027.09",
+"note": "",
+"id": "s088",
+"photo": ""
+},
+{
+"shift": "S",
+"ovog": "Сайнбаяр",
+"ner": "Даариймаа",
+"title": "Ачаа вагон хүлээлцэгч /туршилт/",
+"phone": "88217894",
+"hired": "",
+"vacStart": "",
+"vacEnd": "",
+"vac2027": "",
+"note": "",
+"id": "s089",
+"photo": ""
+},
+{
+"shift": "S",
+"ovog": "Халзан",
+"ner": "Нандин-Эрдэнэ",
+"title": "Машин механизмын засварчин",
+"phone": "80191887",
+"hired": "2025.08.20",
+"vacStart": "2026.04.22",
+"vacEnd": "2026.05.22",
+"vac2027": "2027.07",
+"note": "",
+"id": "s090",
+"photo": ""
+}
+];
+</script>
+<script>
+{
+const SH=[["all","Бүгд"],["A","А ээлж"],["B","Б ээлж"],["V","В ээлж"],["G","Г ээлж"],["T","Тооцооны хэсэг"],["S","Суурин"]];
+const SN=Object.fromEntries(SH);
+const COL={all:"var(--ink)",A:"var(--sA)",B:"var(--sB)",V:"var(--sV)",G:"var(--sG)",T:"var(--sT)",S:"var(--sS)"};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let staff=[],cur="all",owner=false,loaded=false;
+
+function pd(s){const m=String(s||"").match(/(\d{4})\.(\d{1,2})(?:\.(\d{1,2}))?/);return m?new Date(+m[1],+m[2]-1,+(m[3]||1)):null}
+function today(){const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
+function tenure(s){const d=pd(s);if(!d)return"";const t=today();let m=(t.getFullYear()-d.getFullYear())*12+t.getMonth()-d.getMonth();if(t.getDate()<d.getDate())m--;if(m<0)return"";const y=Math.floor(m/12),r=m%12;return(y?y+" жил ":"")+(r||!y?r+" сар":"")}
+function onVac(p){const a=pd(p.vacStart),b=pd(p.vacEnd),t=today();return a&&b&&t>=a&&t<=b}
+function initials(p){return((p.ovog||"")[0]||"")+((p.ner||"")[0]||"")}
+
+function plates(){
+  $("plates").innerHTML=SH.map(([k,n])=>{const c=k==="all"?staff.length:staff.filter(p=>p.shift===k).length;
+    return `<button class="plate" role="tab" style="--sc:${COL[k]}" data-k="${k}" aria-selected="${k===cur}"><span class="n">${esc(n)}</span><span class="c">${c} хүн</span></button>`}).join("");
+}
+function kpis(){
+  const v=staff.filter(onVac).length,nw=staff.filter(p=>!p.vacStart&&!p.vacEnd).length;
+  const ym=today().getFullYear()+"."+String(today().getMonth()+1).padStart(2,"0");
+  const thisM=staff.filter(p=>String(p.vac2027||"").startsWith(ym)).length;
+  $("kpis").innerHTML=`<div class="kpi"><b>${staff.length}</b><span>нийт ажилтан</span></div>`+
+   `<div class="kpi hl"><b>${v}</b><span>одоо ээлжийн амралттай</span></div>`+
+   `<div class="kpi"><b>${nw}</b><span>амралт аваагүй (шинэ)</span></div>`+
+   `<div class="kpi"><b>${thisM}</b><span>энэ сард амрахаар санал өгсөн</span></div>`;
+}
+function card(p){
+  const sc=COL[p.shift]||COL.S;
+  const av=p.photo?`<img class="av" alt="" loading="lazy" src="photos/${encodeURIComponent(p.photo)}">`:`<div class="av" aria-hidden="true">${esc(initials(p))}</div>`;
+  const ph=String(p.phone||"").split(/\s+/).filter(Boolean).map(n=>`<a href="tel:${esc(n)}">${esc(n)}</a>`).join(", ")||"—";
+  const vac=p.vacStart?esc(p.vacStart)+(p.vacEnd?" – "+esc(p.vacEnd.slice(5)):""):"—";
+  const tags=(onVac(p)?`<span class="tag">Амралттай</span> `:"")+(!p.vacStart&&!p.vacEnd&&p.hired?`<span class="tag new">Шинэ</span>`:"");
+  return `<article class="card" style="--sc:${sc}">${av}
+   <div class="nm">${esc(p.ovog)} ${esc(p.ner)}<small>${cur==="all"?esc(SN[p.shift]||""):""}</small></div>
+   <div class="ti">${esc(p.title)}${tags?"<br>"+tags:""}</div>
+   <dl class="facts"><dt>Утас</dt><dd>${ph}</dd>
+   <dt>Ажилд орсон</dt><dd>${esc(p.hired||"—")}${tenure(p.hired)?` <span style="color:var(--mut);font-weight:500">(${esc(tenure(p.hired))})</span>`:""}</dd>
+   <dt>Ээлжийн амралт</dt><dd>${vac}</dd>
+   <dt>2027 санал</dt><dd>${esc(p.vac2027||"—")}</dd></dl>
+   ${p.note?`<div class="rem">${esc(p.note)}</div>`:""}
+   ${owner?`<button class="edit" type="button" data-id="${esc(p.id)}" aria-label="Засах">✎</button>`:""}</article>`;
+}
+function render(){
+  plates();kpis();
+  const q=$("q").value.trim().toLowerCase();
+  const m=p=>!q||[p.ovog,p.ner,p.title,p.phone].join(" ").toLowerCase().includes(q);
+  const keys=cur==="all"?SH.slice(1).map(s=>s[0]):[cur];
+  let html="";
+  for(const k of keys){
+    const rows=staff.filter(p=>p.shift===k&&m(p)).sort((a,b)=>(a.order??999)-(b.order??999));
+    if(!rows.length&&(cur==="all"||!loaded))continue;
+    const v=rows.filter(onVac).length;
+    html+=`<div class="shiftHead" style="--sc:${COL[k]}"><h2 style="color:var(--sc)">${esc(SN[k])}</h2><span>${rows.length} ажилтан${v?" · "+v+" нь амралттай":""}</span></div>`+
+      (rows.length?`<div class="grid">${rows.map(card).join("")}</div>`:`<p class="empty">Энэ ээлжид ажилтан алга.</p>`);
+  }
+  if(loaded&&!html)html=`<p class="empty">“${esc(q)}” хайлтаар ажилтан олдсонгүй.</p>`;
+  $("list").innerHTML=html;
+}
+function route(){const h=location.hash.slice(1).toUpperCase();cur=SN[h]&&h!=="ALL"?h:"all";render()}
+window.addEventListener("hashchange",route);
+$("plates").addEventListener("click",e=>{const b=e.target.closest(".plate");if(!b)return;const k=b.dataset.k;
+  if(k==="all")history.replaceState(null,"",location.pathname+location.search),cur="all",render();else location.hash=k.toLowerCase()});
+$("q").addEventListener("input",render);
+
+staff=STAFF.map((p,i)=>({...p,order:i}));loaded=true;
+$("upd").textContent="Сүүлд шинэчилсэн: "+UPDATED;
+route();
+}
+</script>
+</body>
+</html>
