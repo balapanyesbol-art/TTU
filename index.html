@@ -224,8 +224,8 @@ table.pt{width:100%;border-collapse:collapse;font-size:14px;margin-top:22px;back
 </style>
 <div class="ov hide" id="ov" role="dialog" aria-modal="true"><div class="dlg" id="dlg"></div></div>
 
-<script src="tohirgoo.js"></script>
-<script src="ajiltnuud.js"></script>
+<script src="tohirgoo.js?v=20261218b"></script>
+<script src="ajiltnuud.js?v=20261218b"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -262,7 +262,7 @@ async function load(name){try{const r=await fetch(name,{cache:"no-store"});if(!r
 const num=s=>{const n=parseFloat(String(s||"").replace(/\s|,/g,""));return Number.isFinite(n)?n:0};
 
 /* ---------- router ---------- */
-let PLAN=[],FACT=[],DOCS=[],ACKS=null;
+let PLAN=[],FACT=[],DOCS=[],ACKS=null,ACKERR=false;
 function route(){
   const h=(location.hash.slice(1)||"home").toLowerCase();
   let v=h,sh=null;
@@ -435,7 +435,7 @@ $("pView").addEventListener("click",e=>{const b=e.target.closest("button");if(!b
 const docKey=d=>(d["Файл"]||d["Нэр"])+"|"+(d["Огноо"]||"");
 const mine=()=>{try{return JSON.parse(localStorage.getItem("ack")||"{}")}catch(e){return{}}};
 const saveMine=m=>{try{localStorage.setItem("ack",JSON.stringify(m))}catch(e){}};
-async function loadAcks(){if(!ACK)return;try{const r=await fetch(ACK,{cache:"no-store"});ACKS=await r.json()}catch(e){ACKS=null}}
+async function loadAcks(){if(!ACK)return;try{const r=await fetch(ACK,{cache:"no-store"});ACKS=await r.json();if(!Array.isArray(ACKS))throw 0;ACKERR=false}catch(e){ACKS=null;ACKERR=true}}
 const ackedIds=k=>new Set((ACKS||[]).filter(a=>a.doc===k).map(a=>a.id));
 function renderDocs(){
   $("ackWarn").classList.toggle("hide",!!ACK);
@@ -443,7 +443,7 @@ function renderDocs(){
   $("docs").innerHTML=DOCS.length?DOCS.map((d,i)=>{const k=docKey(d),n=ackedIds(k).size,ext=(String(d["Файл"]).split(".").pop()||"").toUpperCase().slice(0,4);
     const me=m[k];
     return `<div class="doc"><span class="ic">${esc(ext||"DOC")}</span><div><b>${esc(d["Нэр"])}</b><div class="m">${esc(d["Ангилал"]||"")}${d["Огноо"]?" · "+esc(d["Огноо"]):""}</div></div>
-     <div class="pr">${ACKS?`<strong>${n}/${staff.length}</strong>танилцсан<div class="meter"><i style="width:${n/staff.length*100}%"></i></div>`:ACK?"бүртгэл ачаалж байна…":""}</div>
+     <div class="pr">${ACKS?`<strong>${n}/${staff.length}</strong>танилцсан<div class="meter"><i style="width:${n/staff.length*100}%"></i></div>`:ACK?(ACKERR?"бүртгэлд холбогдож чадсангүй":"бүртгэл ачаалж байна…"):""}</div>
      <div class="acts">${/^(https:\/\/|juram\/)/.test(d["Файл"])?`<a class="btn" href="${esc(d["Файл"])}" target="_blank" rel="noopener">Нээх</a>`:""}
      <button class="btn ${me?"done":"pri"}" type="button" data-ack="${i}">${me?"✓ "+esc(me)+" танилцсан":"Танилцсан"}</button>
      <button class="btn" type="button" data-rep="${i}">Тайлан</button></div></div>`}).join(""):`<p class="empty">Баримт оруулаагүй байна. juram.csv файлд мөр нэмнэ үү.</p>`;
