@@ -225,7 +225,8 @@ table.pt{width:100%;border-collapse:collapse;font-size:14px;margin-top:22px;back
 <div class="ov hide" id="ov" role="dialog" aria-modal="true"><div class="dlg" id="dlg"></div></div>
 
 <script src="tohirgoo.js?v=20261218b"></script>
-<script src="ajiltnuud.js?v=20261218b"></script>
+<script src="ajiltnuud.js?v=20261218c"></script>
+<script src="zurag.js?v=20261218c"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -234,7 +235,7 @@ const SH=[["A","А ээлж"],["B","Б ээлж"],["V","В ээлж"],["G","Г �
 const SN=Object.fromEntries(SH);
 const COL={A:"var(--sA)",B:"var(--sB)",V:"var(--sV)",G:"var(--sG)",T:"var(--sT)",S:"var(--sS)"};
 const staff=(typeof STAFF!=="undefined"?STAFF:[]).map((p,i)=>({...p,order:i}));
-const PH=id=>(typeof PHOTOS!=="undefined"&&PHOTOS[id])||"";
+const PH=id=>{const p=staff.find(x=>x.id===id);if(p&&/^zurag\/[\w.\-]+$/.test(p.photo||""))return p.photo;return (typeof PHOTOS!=="undefined"&&PHOTOS[id])||""};
 const ACK=(typeof ACK_URL!=="undefined"&&ACK_URL)||"";
 const fmt=(n,d=0)=>Number.isFinite(n)?n.toLocaleString("en-US",{maximumFractionDigits:d,minimumFractionDigits:0}):"—";
 
