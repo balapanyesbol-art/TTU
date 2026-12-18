@@ -221,6 +221,11 @@ table.pt{width:100%;border-collapse:collapse;font-size:14px;margin-top:22px;back
 .rep ul{margin:0;padding-left:18px;font-size:14px;columns:2;column-gap:20px}
 @media(max-width:480px){.dlg .hd{flex-direction:column;text-align:center}.rep ul{columns:1}}
 @media(max-width:600px){.pt{font-size:13px}}
+.dlg.wide{width:min(980px,100%)}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.fg2 .w{grid-column:1/-1}
+@media(max-width:480px){.fg2{grid-template-columns:1fr}}
+.ft{border-collapse:collapse;font-size:14px;width:100%}.ft th,.ft td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right}.ft th{font-size:12px;color:var(--mut)}.ft .l{text-align:left}
+.ft input{height:38px;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:var(--bg);font-size:15px;width:110px;color:var(--ink)}
 </style>
 <div class="ov hide" id="ov" role="dialog" aria-modal="true"><div class="dlg" id="dlg"></div></div>
 
@@ -235,7 +240,7 @@ const SH=[["A","А ээлж"],["B","Б ээлж"],["V","В ээлж"],["G","Г �
 const SN=Object.fromEntries(SH);
 const COL={A:"var(--sA)",B:"var(--sB)",V:"var(--sV)",G:"var(--sG)",T:"var(--sT)",S:"var(--sS)"};
 const staff=(typeof STAFF!=="undefined"?STAFF:[]).map((p,i)=>({...p,order:i}));
-const PH=id=>{const p=staff.find(x=>x.id===id);if(p&&/^zurag\/[\w.\-]+$/.test(p.photo||""))return p.photo;return (typeof PHOTOS!=="undefined"&&PHOTOS[id])||""};
+const PH=id=>{if(typeof PHX!=="undefined"&&PHX[id])return PHX[id];const p=staff.find(x=>x.id===id);if(p&&/^zurag\/[\w.\-]+$/.test(p.photo||""))return p.photo;return (typeof PHOTOS!=="undefined"&&PHOTOS[id])||""};
 const ACK=(typeof ACK_URL!=="undefined"&&ACK_URL)||"";
 const fmt=(n,d=0)=>Number.isFinite(n)?n.toLocaleString("en-US",{maximumFractionDigits:d,minimumFractionDigits:0}):"—";
 
@@ -295,7 +300,7 @@ function card(p){
    <div class="nm">${esc(p.ovog)} ${esc(p.ner)}</div>
    <div class="ti">${esc(p.title)}${tags?"<br>"+tags:""}</div>
    <dl class="facts"><dt>Утас</dt><dd>${ph}</dd><dt>Ажилд орсон</dt><dd>${esc(p.hired||"—")}</dd><dt>Ээлжийн амралт</dt><dd>${vac}</dd></dl>
-   ${p.note?`<div class="rem">${esc(p.note)}</div>`:""}</article>`;
+   ${p.note?`<div class="rem">${esc(p.note)}</div>`:""}${isAdmin()?`<button class="btn edb" type="button" data-id="${esc(p.id)}" style="grid-column:1/-1;margin-top:8px">Засах</button>`:""}</article>`;
 }
 function renderShift(){
   const ps=staff.filter(p=>p.shift===curShift);
@@ -317,7 +322,7 @@ function openPerson(p){
 }
 
 /* ---------- dialog ---------- */
-function openDlg(html,sc){$("dlg").style.setProperty("--sc",sc||"var(--ink)");$("dlg").innerHTML=html+`<button class="x" type="button" aria-label="Хаах">×</button>`;$("ov").classList.remove("hide");$("dlg").querySelector(".x").focus()}
+function openDlg(html,sc){$("dlg").classList.toggle("wide",/class="ft"/.test(html));$("dlg").style.setProperty("--sc",sc||"var(--ink)");$("dlg").innerHTML=html+`<button class="x" type="button" aria-label="Хаах">×</button>`;$("ov").classList.remove("hide");$("dlg").querySelector(".x").focus()}
 function closeDlg(){$("ov").classList.add("hide")}
 $("ov").addEventListener("click",e=>{if(e.target.id==="ov"||e.target.closest(".x"))closeDlg()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDlg()});
@@ -447,7 +452,7 @@ function renderDocs(){
      <div class="pr">${ACKS?`<strong>${n}/${staff.length}</strong>танилцсан<div class="meter"><i style="width:${n/staff.length*100}%"></i></div>`:ACK?(ACKERR?"бүртгэлд холбогдож чадсангүй":"бүртгэл ачаалж байна…"):""}</div>
      <div class="acts">${/^(https:\/\/|juram\/)/.test(d["Файл"])?`<a class="btn" href="${esc(d["Файл"])}" target="_blank" rel="noopener">Нээх</a>`:""}
      <button class="btn ${me?"done":"pri"}" type="button" data-ack="${i}">${me?"✓ "+esc(me)+" танилцсан":"Танилцсан"}</button>
-     <button class="btn" type="button" data-rep="${i}">Тайлан</button></div></div>`}).join(""):`<p class="empty">Баримт оруулаагүй байна. juram.csv файлд мөр нэмнэ үү.</p>`;
+     <button class="btn" type="button" data-rep="${i}">Тайлан</button>${isAdmin()?`<button class="btn" type="button" data-ddel="${i}" style="color:var(--bad)">Жагсаалтаас хасах</button>`:""}</div></div>`}).join(""):`<p class="empty">Баримт оруулаагүй байна. juram.csv файлд мөр нэмнэ үү.</p>`;
 }
 $("docs").addEventListener("click",e=>{const a=e.target.closest("[data-ack]"),r=e.target.closest("[data-rep]");if(a)openAck(DOCS[+a.dataset.ack]);if(r)openRep(DOCS[+r.dataset.rep])});
 function openAck(d){
@@ -488,6 +493,181 @@ function renderHome(){
   const D=defDate(),C=calc(D),mA=sum(C.list,"mAct"),mP=sum(C.list,"mPlan");
   $("tPlan").innerHTML=mP?`${fmt(pct(mA,mP),1)}%<small>${C.mk} сарын гүйцэтгэл</small>`:`—<small>төлөвлөгөө алга</small>`;
 }
+
+/* ---------- засварлах горим (зөвхөн эзэмшигч) ---------- */
+const GH={o:"balapanyesbol-art",r:"TTU",b:"main"};
+const tok=()=>{try{return localStorage.getItem("ghTok")||""}catch(e){return""}};
+const isAdmin=()=>!!tok();
+const PHX={};
+async function gh(path,opt={},t){const r=await fetch(`https://api.github.com/repos/${GH.o}/${GH.r}${path}`,{...opt,headers:{Authorization:"Bearer "+(t||tok()),Accept:"application/vnd.github+json",...(opt.headers||{})}});if(!r.ok){const e=new Error(String(r.status));e.status=r.status;throw e}return r.json()}
+const b64e=s=>{const b=new TextEncoder().encode(s);let x="";for(let i=0;i<b.length;i+=0x8000)x+=String.fromCharCode(...b.subarray(i,i+0x8000));return btoa(x)};
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,"")),c=>c.charCodeAt(0)));
+const cpath=p=>"/contents/"+p.split("/").map(encodeURIComponent).join("/");
+async function getFile(p){try{const j=await gh(cpath(p)+"?ref="+GH.b+"&t="+Date.now());return{sha:j.sha,text:b64d(j.content||"")}}catch(e){if(e.status===404)return{sha:null,text:""};throw e}}
+async function putB64(p,b64,msg){let sha=null;try{sha=(await gh(cpath(p)+"?ref="+GH.b+"&t="+Date.now())).sha}catch(e){if(e.status!==404)throw e}
+  return gh(cpath(p),{method:"PUT",body:JSON.stringify({message:msg,content:b64,branch:GH.b,...(sha?{sha}:{})})})}
+const errTxt=e=>e.status===401?"Түлхүүр хүчингүй эсвэл хугацаа нь дууссан байна. Дахин нэвтэрнэ үү.":e.status===403||e.status===404?"Түлхүүрт TTU-д бичих эрх (Contents: Read and write) алга байна.":e.status===409?"Файл өөр газраас өөрчлөгдсөн байна. Хуудсаа шинэчлээд дахин оролдоно уу.":"Хадгалж чадсангүй ("+(e.status||e.message)+"). Интернэтээ шалгаад дахин оролдоно уу.";
+function q(v){v=String(v??"");return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function toCsv(text,cols,rows,keep){const com=text.split(/\r?\n/).filter(l=>l.trim().startsWith("#"));
+  return [cols.join(","),...(keep?com:[]),...rows.map(r=>cols.map(c=>q(r[c])).join(","))].join("\n")+"\n"}
+
+/* top bar button */
+const nav=document.querySelector(".top nav");
+const ab=document.createElement("button");ab.type="button";ab.className="btn";ab.style.cssText="min-height:38px;margin-left:6px;font-size:14px";nav.after(ab);
+function paintAdmin(){ab.textContent=isAdmin()?"Засварлах горим · Гарах":"Засварлах";ab.classList.toggle("pri",isAdmin());
+  document.querySelectorAll(".adm").forEach(x=>x.classList.toggle("hide",!isAdmin()))}
+ab.addEventListener("click",()=>{if(isAdmin()){try{localStorage.removeItem("ghTok")}catch(e){};paintAdmin();route();return}openLogin()});
+function openLogin(){
+  openDlg(`<div class="hd"><h3>Засварлах горимд нэвтрэх</h3></div><form class="bd" id="lgF">
+   <p style="margin-top:0;font-size:14px">GitHub дээр үүсгэсэн түлхүүрээ (token) оруулна. Түлхүүр зөвхөн энэ төхөөрөмжид хадгалагдана.</p>
+   <label>GitHub token<input id="lgT" autocomplete="off" spellcheck="false" placeholder="github_pat_…" required></label>
+   <div class="msg" id="lgM"></div><button class="btn pri" type="submit" id="lgGo">Нэвтрэх</button>
+   <p class="note">Түлхүүр үүсгэх: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a> → Repository access: <b>Only select repositories → TTU</b> → Permissions → <b>Contents: Read and write</b> → Generate token.</p></form>`);
+  $("lgF").addEventListener("submit",async e=>{e.preventDefault();const t=$("lgT").value.trim(),m=$("lgM");m.className="msg";m.textContent="Шалгаж байна…";$("lgGo").disabled=true;
+    try{const j=await gh("",{},t);if(!j.permissions||!j.permissions.push)throw Object.assign(new Error("x"),{status:403});
+      try{localStorage.setItem("ghTok",t)}catch(_){}m.className="msg ok";m.textContent="Нэвтэрлээ.";paintAdmin();route();setTimeout(closeDlg,700)}
+    catch(err){m.className="msg err";m.textContent=err.status===401?"Түлхүүр буруу байна.":err.status===403||err.status===404?"Энэ түлхүүрт TTU-д бичих эрх алга. Contents: Read and write эрхтэй түлхүүр үүсгэнэ үү.":"Шалгаж чадсангүй. Интернэтээ шалгана уу.";$("lgGo").disabled=false}});
+}
+const saved=m=>`<div class="msg ok">${m} Бусад хүмүүст 1–2 минутын дараа харагдана.</div>`;
+
+/* ---- staff ---- */
+const SKEYS=["shift","ovog","ner","title","phone","hired","vacStart","vacEnd","note","id","edu","prof","addr","photo"];
+async function saveStaff(msg){
+  const f=await getFile("ajiltnuud.js");const i=f.text.indexOf("const STAFF=");if(i<0)throw new Error("ajiltnuud.js бүтэц өөрчлөгдсөн");
+  const d=today(),up=`const UPDATED="${dots(d)}";`;
+  const head=f.text.slice(0,i).replace(/const UPDATED=".*?";/,up);
+  const body="const STAFF=[\n"+staff.map(p=>JSON.stringify(Object.fromEntries(SKEYS.filter(k=>p[k]!==undefined&&p[k]!==null&&!(k==="photo"&&!p[k])).map(k=>[k,p[k]])))).join(",\n")+"\n];\n";
+  await putB64("ajiltnuud.js",b64e(head+body),msg);
+}
+async function shrink(file){const img=await createImageBitmap(file);const s=Math.min(img.width,img.height),c=document.createElement("canvas");c.width=c.height=300;
+  c.getContext("2d").drawImage(img,(img.width-s)/2,Math.max(0,(img.height-s)*.25),s,s,0,0,300,300);return c.toDataURL("image/jpeg",.82)}
+function openStaffEd(p){
+  const isNew=!p;p=p||{shift:curShift};
+  const F=[["ovog","Овог"],["ner","Нэр"],["title","Албан тушаал","w"],["phone","Утас"],["hired","Ажилд орсон (2025.05.21)"],["vacStart","Ээлжийн амралт эхэлсэн"],["vacEnd","Ээлжийн амралт дууссан"],["edu","Боловсрол","w"],["prof","Мэргэжил","w"],["addr","Гэрийн хаяг","w"],["note","Тайлбар","w"]];
+  let photo=null;
+  openDlg(`<div class="hd" style="--sc:${COL[p.shift]}"><span id="seAv">${avatar(p,"big")}</span><div><h3>${isNew?"Шинэ ажилтан":esc(p.ovog+" "+p.ner)}</h3><p><label class="btn" style="background:#fff;color:#101418;margin:8px 0 0;display:inline-flex;flex-direction:row">Зураг солих<input type="file" accept="image/*" id="seP" class="hide"></label></p></div></div>
+   <form class="bd" id="seF"><div class="fg2"><label>Ээлж<select id="se_shift">${SH.map(([k,n])=>`<option value="${k}"${k===p.shift?" selected":""}>${esc(n)}</option>`).join("")}</select></label>
+   ${F.map(([k,l,w])=>`<label${w?' class="w"':""}>${l}<input id="se_${k}" value="${esc(p[k]||"")}"></label>`).join("")}</div>
+   <div class="msg" id="seM"></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri" type="submit" id="seGo">Хадгалах</button>${isNew?"":`<button class="btn" type="button" id="seDel" style="color:var(--bad)">Ажилтныг хасах</button>`}</div></form>`,COL[p.shift]);
+  $("seP").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{photo=await shrink(f);$("seAv").innerHTML=`<img class="big" alt="" src="${photo}">`}catch(_){$("seM").className="msg err";$("seM").textContent="Зургийг уншиж чадсангүй."}});
+  let arm=0;
+  if(!isNew)$("seDel").addEventListener("click",async()=>{const m=$("seM");if(Date.now()-arm>4000){arm=Date.now();m.className="msg err";m.textContent="Дахин дарж баталгаажуулна уу.";return}
+    m.className="msg";m.textContent="Хасаж байна…";const i=staff.indexOf(p);staff.splice(i,1);
+    try{await saveStaff("Ажилтан хасав: "+p.ovog+" "+p.ner);renderShift();closeDlg()}catch(err){staff.splice(i,0,p);m.className="msg err";m.textContent=errTxt(err)}});
+  $("seF").addEventListener("submit",async e=>{e.preventDefault();const m=$("seM");
+    const nv={...p};nv.shift=$("se_shift").value;for(const [k] of F)nv[k]=$("se_"+k).value.trim();
+    if(!nv.ovog||!nv.ner){m.className="msg err";m.textContent="Овог, нэрээ бөглөнө үү.";return}
+    if(isNew){const n=Math.max(-1,...staff.map(x=>parseInt(String(x.id).slice(1))||0))+1;nv.id="s"+String(n).padStart(3,"0")}
+    $("seGo").disabled=true;m.className="msg";m.textContent="Хадгалж байна…";
+    const prev=isNew?null:{...p};
+    try{
+      if(photo){m.textContent="Зураг хуулж байна…";await putB64(`zurag/${nv.id}.jpg`,photo.split(",")[1],"Зураг: "+nv.ovog+" "+nv.ner);nv.photo=`zurag/${nv.id}.jpg`;PHX[nv.id]=photo}
+      if(isNew)staff.push({...nv,order:staff.length});else Object.assign(p,nv);
+      m.textContent="Мэдээлэл хадгалж байна…";await saveStaff((isNew?"Ажилтан нэмэв: ":"Ажилтан засав: ")+nv.ovog+" "+nv.ner);
+      m.outerHTML=saved("Хадгаллаа.");renderShift();setTimeout(closeDlg,1200)}
+    catch(err){if(isNew){const i=staff.findIndex(x=>x.id===nv.id);if(i>=0)staff.splice(i,1)}else Object.assign(p,prev);m.className="msg err";m.textContent=errTxt(err);$("seGo").disabled=false}});
+}
+const shBar=document.querySelector("#v-shift .bar");
+shBar.insertAdjacentHTML("beforeend",`<button class="btn pri adm hide" type="button" id="addSt">+ Ажилтан нэмэх</button>`);
+$("addSt").addEventListener("click",()=>openStaffEd(null));
+$("cards").addEventListener("click",e=>{const b=e.target.closest(".edb");if(b)openStaffEd(staff.find(p=>p.id===b.dataset.id))});
+
+/* ---- performance entry ---- */
+const PCOLS=["Сар","Код","Хэсэг","Чиглэл","Байгууллага","Ачаа","Бүлэг","Жилийн_захиалга","Зорилтот_төлөвлөгөө","Захиалга_тн","Төлөвлөгөө_тн","Статик_даац","Вагон","Албан_бичиг"];
+const ctl=document.querySelector("#v-plan .ctl");
+ctl.insertAdjacentHTML("beforeend",`<button class="btn pri adm hide" type="button" id="addF">Гүйцэтгэл оруулах</button><button class="btn adm hide" type="button" id="edP">Төлөвлөгөө засах</button>`);
+$("addF").addEventListener("click",()=>openFact(pd($("pDate").value)||today()));
+function openFact(D){
+  const ds=dots(D),rows=planRows(mkey(D));
+  const codes=[...new Set([...rows.map(r=>r["Код"]),...FACT.filter(f=>f["Огноо"]===ds).map(f=>f["Код"])])];
+  const meta={};for(const r of PLAN)meta[r["Код"]]=r;
+  const cur={};for(const f of FACT)if(f["Огноо"]===ds)cur[f["Код"]]=f;
+  openDlg(`<div class="hd"><div><h3>Гүйцэтгэл оруулах</h3><p>Байгууллага бүрээр тухайн хоногийн ачилт</p></div></div><form class="bd" id="fF">
+   <label>Огноо<input type="date" id="fD" value="${iso(D)}"></label>
+   ${codes.length?`<div class="scroll"><table class="ft"><thead><tr><th>Код</th><th class="l">Байгууллага</th><th>Тонн</th><th>Вагон</th></tr></thead><tbody>
+   ${codes.map(c=>`<tr><td>${esc(c)}</td><td class="l">${esc(meta[c]?.["Байгууллага"]||"")}<br><small class="mut">${esc(meta[c]?.["Ачаа"]||"")}</small></td><td><input inputmode="decimal" data-c="${esc(c)}" data-k="t" value="${esc(cur[c]?.["Тонн"]||"")}"></td><td><input inputmode="decimal" data-c="${esc(c)}" data-k="w" value="${esc(cur[c]?.["Вагон"]||"")}"></td></tr>`).join("")}</tbody></table></div>`:`<p>${esc(mkey(D))} сарын төлөвлөгөө алга. Эхлээд төлөвлөгөөг оруулна уу.</p>`}
+   <div class="msg" id="fM">Хоосон үлдээсэн мөрийг 0 гэж тооцно.</div><button class="btn pri" type="submit" id="fGo"${codes.length?"":" disabled"}>Хадгалах</button></form>`);
+  $("fD").addEventListener("change",()=>{const d=pd($("fD").value);if(d)openFact(d)});
+  $("fF").addEventListener("submit",async e=>{e.preventDefault();const m=$("fM");
+    const vals={};for(const i of $("fF").querySelectorAll("input[data-c]")){const v=i.value.trim().replace(/\s|,/g,"");if(v&&!Number.isFinite(+v)){m.className="msg err";m.textContent="Зөвхөн тоо бичнэ үү: "+i.value;return}(vals[i.dataset.c]=vals[i.dataset.c]||{})[i.dataset.k]=v}
+    const add=Object.entries(vals).filter(([c,v])=>(+v.t||0)||(+v.w||0)).map(([c,v])=>({"Огноо":ds,"Код":c,"Тонн":v.t||"0","Вагон":v.w||"0"}));
+    $("fGo").disabled=true;m.className="msg";m.textContent="Хадгалж байна…";
+    try{const f=await getFile("guitsetgel.csv");const cols=["Огноо","Код","Тонн","Вагон"];
+      const all=csv(f.text||cols.join(",")+"\n").filter(r=>r["Огноо"]!==ds).concat(add).sort((a,b)=>(pd(a["Огноо"])-pd(b["Огноо"]))||a["Код"].localeCompare(b["Код"],undefined,{numeric:true}));
+      await putB64("guitsetgel.csv",b64e(toCsv(f.text,cols,all,true)),"Гүйцэтгэл: "+ds);
+      FACT=all;m.outerHTML=saved("Хадгаллаа.");$("pDate").value=iso(D);renderPlanView();renderHome();setTimeout(closeDlg,1200)}
+    catch(err){m.className="msg err";m.textContent=errTxt(err);$("fGo").disabled=false}});
+}
+
+/* ---- plan editing ---- */
+$("edP").addEventListener("click",()=>openPlanEd(mkey(pd($("pDate").value)||today())));
+function openPlanEd(mk){
+  let rows=planRows(mk).map(r=>({...r}));
+  const months=[...new Set(PLAN.map(r=>r["Сар"]))].sort();
+  const prevM=months.filter(x=>x<mk).pop();
+  const dirs=[...new Map(PLAN.map(r=>[r["Чиглэл"],r["Хэсэг"]])).entries()];
+  const E=[["Код","",70],["Байгууллага","l",200],["Ачаа","l",120],["Захиалга_тн","",90],["Төлөвлөгөө_тн","",100],["Статик_даац","",70],["Вагон","",70],["Албан_бичиг","l",150]];
+  const draw=()=>{
+    $("peBody").innerHTML=rows.length?rows.map((r,i)=>`<tr>${E.map(([k,c,w])=>`<td><input data-i="${i}" data-k="${k}" value="${esc(r[k]||"")}" style="width:${w}px"${c?"":' inputmode="decimal"'}></td>`).join("")}<td><button class="btn" type="button" data-del="${i}" aria-label="Мөр устгах" style="min-height:36px;padding:0 10px">×</button></td></tr>`).join(""):`<tr><td colspan="9" class="l">Энэ сард мөр алга.${prevM?` Дээрх товчоор ${esc(prevM)} сарынхыг хуулж болно.`:""}</td></tr>`};
+  openDlg(`<div class="hd"><div><h3>Төлөвлөгөө засах</h3><p>Сар бүрийн төлөвлөгөө</p></div></div><form class="bd" id="peF">
+   <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end"><label style="margin:0">Сар<input type="month" id="peM" value="${mk.replace(".","-")}"></label>
+   ${prevM?`<button class="btn" type="button" id="peCopy">${esc(prevM)} сарынхыг хуулах</button>`:""}</div>
+   <div class="scroll" style="margin-top:12px"><table class="ft"><thead><tr><th>Код</th><th>Байгууллага</th><th>Ачаа</th><th>Захиалга</th><th>Төлөвлөгөө тн</th><th>Статик</th><th>Вагон</th><th>Албан бичиг</th><th></th></tr></thead><tbody id="peBody"></tbody></table></div>
+   <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">+ Шинэ байгууллага нэмэх</summary>
+   <div class="fg2" style="margin-top:10px"><label class="w">Чиглэл<select id="peDir">${dirs.map(([d,s])=>`<option value="${esc(d)}">${esc(d)}</option>`).join("")}</select></label>
+   <label>Код (жишээ 1.2.23)<input id="peCode"></label><label>Ачаа<input id="peCargo"></label><label class="w">Байгууллага<input id="peOrg"></label></div>
+   <button class="btn" type="button" id="peAdd">Мөр нэмэх</button></details>
+   <div class="msg" id="peMsg"></div><button class="btn pri" type="submit" id="peGo">Хадгалах</button></form>`);
+  draw();
+  $("peM").addEventListener("change",()=>{const v=$("peM").value;if(v)openPlanEd(v.replace("-","."))});
+  if(prevM)$("peCopy").addEventListener("click",()=>{rows=planRows(prevM).map(r=>({...r,"Сар":mk}));draw()});
+  $("peBody").addEventListener("input",e=>{const t=e.target;if(t.dataset.i!=null)rows[+t.dataset.i][t.dataset.k]=t.value});
+  $("peBody").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(b){rows.splice(+b.dataset.del,1);draw()}});
+  $("peAdd").addEventListener("click",()=>{const d=$("peDir").value,c=$("peCode").value.trim(),o=$("peOrg").value.trim();if(!c||!o){$("peMsg").className="msg err";$("peMsg").textContent="Код, байгууллагаа бөглөнө үү.";return}
+    rows.push({"Сар":mk,"Код":c,"Хэсэг":(dirs.find(x=>x[0]===d)||[])[1]||"","Чиглэл":d,"Байгууллага":o,"Ачаа":$("peCargo").value.trim()});
+    rows.sort((a,b)=>a["Код"].localeCompare(b["Код"],undefined,{numeric:true}));draw();$("peCode").value=$("peOrg").value=$("peCargo").value="";$("peMsg").textContent=""});
+  $("peF").addEventListener("submit",async e=>{e.preventDefault();const m=$("peMsg");
+    for(const r of rows){r["Сар"]=mk;for(const k of ["Захиалга_тн","Төлөвлөгөө_тн","Статик_даац","Вагон"]){r[k]=String(r[k]||"").replace(/\s|,/g,"");if(r[k]&&!Number.isFinite(+r[k])){m.className="msg err";m.textContent=`${r["Код"]}: "${r[k]}" тоо биш байна.`;return}}}
+    $("peGo").disabled=true;m.className="msg";m.textContent="Хадгалж байна…";
+    try{const f=await getFile("tuluvluguu.csv");
+      const all=csv(f.text).filter(r=>r["Сар"]!==mk).concat(rows).sort((a,b)=>a["Сар"].localeCompare(b["Сар"])||a["Код"].localeCompare(b["Код"],undefined,{numeric:true}));
+      await putB64("tuluvluguu.csv",b64e(toCsv(f.text,PCOLS,all,false)),"Төлөвлөгөө: "+mk);
+      PLAN=all;m.outerHTML=saved("Хадгаллаа.");renderPlanView();renderHome();setTimeout(closeDlg,1200)}
+    catch(err){m.className="msg err";m.textContent=errTxt(err);$("peGo").disabled=false}});
+}
+
+/* ---- documents ---- */
+$("ackWarn").insertAdjacentHTML("afterend",`<button class="btn pri adm hide" type="button" id="addD" style="margin-top:8px">+ Баримт нэмэх</button>`);
+$("addD").addEventListener("click",openDocEd);
+$("docs").addEventListener("click",async e=>{const b=e.target.closest("[data-ddel]");if(!b)return;const d=DOCS[+b.dataset.ddel];
+  if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="Дахин дарж баталгаажуулна";setTimeout(()=>{b.dataset.arm="";b.textContent="Жагсаалтаас хасах"},4000);return}
+  b.disabled=true;b.textContent="Хасаж байна…";
+  try{const f=await getFile("juram.csv");const all=csv(f.text).filter(r=>!(r["Файл"]===d["Файл"]&&r["Нэр"]===d["Нэр"]));
+    await putB64("juram.csv",b64e(toCsv(f.text,["Нэр","Файл","Ангилал","Огноо"],all,true)),"Журам хасав: "+d["Нэр"]);DOCS=all;renderDocs();renderHome()}
+  catch(err){b.disabled=false;b.textContent=errTxt(err)}});
+function openDocEd(){
+  const cats=[...new Set(DOCS.map(d=>d["Ангилал"]).filter(Boolean))];
+  openDlg(`<div class="hd"><h3>Баримт нэмэх</h3></div><form class="bd" id="deF">
+   <label>Файл (PDF, Word, Excel, зураг)<input type="file" id="deFile" required accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png"></label>
+   <label>Баримтын нэр<input id="deN" required></label>
+   <label>Ангилал<input id="deC" list="deCats" placeholder="Жишээ: Аюулгүй ажиллагаа"><datalist id="deCats">${cats.map(c=>`<option value="${esc(c)}">`).join("")}</datalist></label>
+   <label>Огноо<input type="date" id="deD" value="${iso(today())}"></label>
+   <div class="msg" id="deM"></div><button class="btn pri" type="submit" id="deGo">Нэмэх</button></form>`);
+  $("deFile").addEventListener("change",()=>{const f=$("deFile").files[0];if(f&&!$("deN").value)$("deN").value=f.name.replace(/\.[^.]+$/,"").replace(/[_]+/g," ")});
+  $("deF").addEventListener("submit",async e=>{e.preventDefault();const m=$("deM"),f=$("deFile").files[0];if(!f)return;
+    if(f.size>25e6){m.className="msg err";m.textContent="Файл 25 MB-аас их байна.";return}
+    $("deGo").disabled=true;m.className="msg";m.textContent="Файл хуулж байна…";
+    try{const ext=(f.name.split(".").pop()||"pdf").toLowerCase().replace(/[^a-z0-9]/g,"");
+      const d=new Date(),name=`juram/doc-${iso(d).replace(/-/g,"")}-${String(d.getHours()).padStart(2,"0")}${String(d.getMinutes()).padStart(2,"0")}${String(d.getSeconds()).padStart(2,"0")}.${ext}`;
+      const b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=rej;r.readAsDataURL(f)});
+      await putB64(name,b64,"Журмын файл: "+$("deN").value);
+      m.textContent="Жагсаалтад нэмж байна…";const g=await getFile("juram.csv");const cols=["Нэр","Файл","Ангилал","Огноо"];
+      const row={"Нэр":$("deN").value.trim(),"Файл":name,"Ангилал":$("deC").value.trim(),"Огноо":($("deD").value||iso(today())).replace(/-/g,".")};
+      const all=csv(g.text).concat([row]);await putB64("juram.csv",b64e(toCsv(g.text,cols,all,true)),"Журам нэмэв: "+row["Нэр"]);
+      DOCS=all;m.outerHTML=saved("Нэмэгдлээ. Файл нь нээгдэхэд 1–2 минут шаардагдана.");renderDocs();renderHome();setTimeout(closeDlg,1600)}
+    catch(err){m.className="msg err";m.textContent=errTxt(err);$("deGo").disabled=false}});
+}
+paintAdmin();
 
 /* ---------- start ---------- */
 route();renderHome();
