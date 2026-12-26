@@ -169,7 +169,7 @@ table.pt{width:100%;border-collapse:collapse;font-size:14px;margin-top:22px;back
     <div class="seg" id="pView"><button data-v="doc" aria-pressed="true">Төлөвлөгөө</button><button data-v="perf" aria-pressed="false">Гүйцэтгэл</button></div>
     <label class="mut" for="pDate">Огноо</label><input type="date" id="pDate">
     <div class="seg" id="pBy"><button data-v="dir" aria-pressed="true">Чиглэлээр</button><button data-v="org" aria-pressed="false">Байгууллагаар</button></div>
-    <div class="seg" id="pUnit"><button data-v="t" aria-pressed="true">Тонн</button><button data-v="w" aria-pressed="false">Вагон</button></div>
+    <div class="seg hide" id="pUnit"><button data-v="t" aria-pressed="true">Тонн</button><button data-v="w" aria-pressed="false">Вагон</button></div>
   </div>
   <div id="docView"><div class="scroll"><table class="dt" id="dtab"></table></div><p class="note" id="dNote"></p></div>
   <div id="perfView" class="hide"><div class="kpis" id="kpis"></div>
@@ -432,7 +432,7 @@ function renderDoc(){
 }
 function renderPlanView(){
   $("docView").classList.toggle("hide",pview!=="doc");$("perfView").classList.toggle("hide",pview!=="perf");
-  $("pBy").classList.toggle("hide",pview!=="perf");$("pUnit").classList.toggle("hide",pview!=="perf");
+  $("pBy").classList.toggle("hide",pview!=="perf");
   if(pview==="doc")renderDoc();else{$("planT").textContent="Тээвэрлэлтийн төлөвлөгөө ба гүйцэтгэл";renderPlan()}
 }
 $("pView").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;pview=b.dataset.v;$("pView").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));renderPlanView()});
@@ -582,15 +582,15 @@ function openFact(D){
   const codes=[...new Set([...rows.map(r=>r["Код"]),...FACT.filter(f=>f["Огноо"]===ds).map(f=>f["Код"])])];
   const meta={};for(const r of PLAN)meta[r["Код"]]=r;
   const cur={};for(const f of FACT)if(f["Огноо"]===ds)cur[f["Код"]]=f;
-  openDlg(`<div class="hd"><div><h3>Гүйцэтгэл оруулах</h3><p>Байгууллага бүрээр тухайн хоногийн ачилт</p></div></div><form class="bd" id="fF">
+  openDlg(`<div class="hd"><div><h3>Гүйцэтгэл оруулах</h3><p>Байгууллага бүрээр тухайн хоногийн ачилт (тонн)</p></div></div><form class="bd" id="fF">
    <label>Огноо<input type="date" id="fD" value="${iso(D)}"></label>
-   ${codes.length?`<div class="scroll"><table class="ft"><thead><tr><th>Код</th><th class="l">Байгууллага</th><th>Тонн</th><th>Вагон</th></tr></thead><tbody>
-   ${codes.map(c=>`<tr><td>${esc(c)}</td><td class="l">${esc(meta[c]?.["Байгууллага"]||"")}<br><small class="mut">${esc(meta[c]?.["Ачаа"]||"")}</small></td><td><input inputmode="decimal" data-c="${esc(c)}" data-k="t" value="${esc(cur[c]?.["Тонн"]||"")}"></td><td><input inputmode="decimal" data-c="${esc(c)}" data-k="w" value="${esc(cur[c]?.["Вагон"]||"")}"></td></tr>`).join("")}</tbody></table></div>`:`<p>${esc(mkey(D))} сарын төлөвлөгөө алга. Эхлээд төлөвлөгөөг оруулна уу.</p>`}
+   ${codes.length?`<div class="scroll"><table class="ft"><thead><tr><th>Код</th><th class="l">Байгууллага</th><th>Тонн</th></tr></thead><tbody>
+   ${codes.map(c=>`<tr><td>${esc(c)}</td><td class="l">${esc(meta[c]?.["Байгууллага"]||"")}<br><small class="mut">${esc(meta[c]?.["Ачаа"]||"")}</small></td><td><input inputmode="decimal" data-c="${esc(c)}" data-k="t" value="${esc(cur[c]?.["Тонн"]||"")}"></td></tr>`).join("")}</tbody></table></div>`:`<p>${esc(mkey(D))} сарын төлөвлөгөө алга. Эхлээд төлөвлөгөөг оруулна уу.</p>`}
    <div class="msg" id="fM">Хоосон үлдээсэн мөрийг 0 гэж тооцно.</div><button class="btn pri" type="submit" id="fGo"${codes.length?"":" disabled"}>Хадгалах</button></form>`);
   $("fD").addEventListener("change",()=>{const d=pd($("fD").value);if(d)openFact(d)});
   $("fF").addEventListener("submit",async e=>{e.preventDefault();const m=$("fM");
     const vals={};for(const i of $("fF").querySelectorAll("input[data-c]")){const v=i.value.trim().replace(/\s|,/g,"");if(v&&!Number.isFinite(+v)){m.className="msg err";m.textContent="Зөвхөн тоо бичнэ үү: "+i.value;return}(vals[i.dataset.c]=vals[i.dataset.c]||{})[i.dataset.k]=v}
-    const add=Object.entries(vals).filter(([c,v])=>(+v.t||0)||(+v.w||0)).map(([c,v])=>({"Огноо":ds,"Код":c,"Тонн":v.t||"0","Вагон":v.w||"0"}));
+    const add=Object.entries(vals).filter(([c,v])=>(+v.t||0)).map(([c,v])=>({"Огноо":ds,"Код":c,"Тонн":v.t,"Вагон":""}));
     $("fGo").disabled=true;m.className="msg";m.textContent="Хадгалж байна…";
     try{const f=await getFile("guitsetgel.csv");const cols=["Огноо","Код","Тонн","Вагон"];
       const all=csv(f.text||cols.join(",")+"\n").filter(r=>r["Огноо"]!==ds).concat(add).sort((a,b)=>(pd(a["Огноо"])-pd(b["Огноо"]))||a["Код"].localeCompare(b["Код"],undefined,{numeric:true}));
