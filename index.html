@@ -518,7 +518,8 @@ function renderHome(){
 }
 
 /* ---------- засварлах горим (зөвхөн эзэмшигч) ---------- */
-const GH={o:"balapanyesbol-art",r:"TTU",b:"main"};
+const GH=(()=>{const hn=location.hostname,m=hn.match(/^([\w-]+)\.github\.io$/i),seg=location.pathname.split("/").filter(Boolean)[0];
+  if(m)return{o:m[1],r:(seg&&!/\.\w+$/.test(seg))?seg:hn,b:"main"};return{o:"tavantolgoi-atlh",r:"tavantolgoi-atlh.github.io",b:"main"}})();
 const tok=()=>{try{return localStorage.getItem("ghTok")||""}catch(e){return""}};
 const isAdmin=()=>!!tok();
 const PHX={};
