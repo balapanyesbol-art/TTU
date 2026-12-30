@@ -95,6 +95,11 @@ main{padding:clamp(20px,3vw,40px) 0 60px}
 
 <style>
 .back{display:inline-flex;align-items:center;gap:6px;color:var(--mut);text-decoration:none;font-weight:700;margin-bottom:10px;min-height:44px}
+.stc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0 4px}
+.stc div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;border-top:5px solid var(--c)}
+.stc b{display:block;font-size:30px;line-height:1.1;font-weight:800}
+.stc span{font-size:14px;color:var(--mut);font-weight:600}
+@media(max-width:520px){.stc{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .shifts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
 .sh{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--sc);border-radius:16px;padding:18px;text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:12px;min-height:150px}
 .sh:hover{border-color:var(--sc)}
@@ -127,12 +132,14 @@ main{padding:clamp(20px,3vw,40px) 0 60px}
   <a class="back" href="#home">← Нүүр</a>
   <h1>Ажилтнууд</h1>
   <p class="mut" id="staffSub"></p>
+  <div class="stc" id="staffCnt"></div>
   <div class="shifts" id="shifts"></div>
 </section>
 <section id="v-shift" class="hide">
   <a class="back" href="#staff">← Бүх ээлж</a>
   <h1 id="shiftT"></h1>
   <p class="mut" id="shiftSub"></p>
+  <div class="stc" id="shiftCnt"></div>
   <div class="bar"><input id="q" type="search" placeholder="Нэр, албан тушаал, утасаар хайх" aria-label="Хайх"></div>
   <p class="mut" style="font-size:14px;margin:4px 0 0">Зураг дээр дарж хувийн мэдээллийг харна.</p>
   <div class="grid" id="cards"></div>
@@ -314,7 +321,10 @@ window.addEventListener("hashchange",route);
 
 /* ---------- staff ---------- */
 let curShift="A";
+function counts(ps){const n=s=>ps.filter(p=>(p.status||"үндсэн")===s).length;
+  return `<div style="--c:var(--ink)"><b>${ps.length}</b><span>Нийт</span></div><div style="--c:#0f8a5f"><b>${n("үндсэн")}</b><span>Үндсэн</span></div><div style="--c:#e07b1f"><b>${n("туршилт")}</b><span>Туршилт</span></div><div style="--c:#1f63c9"><b>${n("гэрээт")}</b><span>Гэрээт</span></div>`}
 function renderShifts(){
+  $("staffCnt").innerHTML=counts(staff);
   $("staffSub").textContent=`Нийт ${staff.length} ажилтан · ${staff.filter(onVac).length} нь одоо ээлжийн амралттай · мэдээлэл ${typeof UPDATED!=="undefined"?UPDATED:""}`;
   $("shifts").innerHTML=SH.map(([k,n])=>{const ps=staff.filter(p=>p.shift===k);
     return `<a class="sh" href="#staff-${k.toLowerCase()}" style="--sc:${COL[k]}"><b>${esc(n)}</b><span class="n">${ps.length} ажилтан${ps.filter(onVac).length?" · "+ps.filter(onVac).length+" амралттай":""}</span>
@@ -333,6 +343,7 @@ function card(p){
 function renderShift(){
   const ps=staff.filter(p=>p.shift===curShift);
   $("shiftT").textContent=SN[curShift];$("shiftT").style.color=COL[curShift];
+  $("shiftCnt").innerHTML=counts(ps);
   $("shiftSub").textContent=`${ps.length} ажилтан`+(ps.filter(onVac).length?` · ${ps.filter(onVac).length} нь амралттай`:"");
   const q=$("q").value.trim().toLowerCase();
   const rows=ps.filter(p=>!q||[p.ovog,p.ner,p.title,p.phone].join(" ").toLowerCase().includes(q));
