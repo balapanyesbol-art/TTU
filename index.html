@@ -253,7 +253,7 @@ table.pt{width:100%;border-collapse:collapse;font-size:14px;margin-top:22px;back
 <div class="ov hide" id="ov" role="dialog" aria-modal="true"><div class="dlg" id="dlg"></div></div>
 
 <script src="tohirgoo.js?v=20261218b"></script>
-<script src="ajiltnuud.js?v=20261229"></script>
+<script src="ajiltnuud.js?v=20261230"></script>
 <script src="zurag.js?v=20261218c"></script>
 <script>
 {
@@ -273,6 +273,9 @@ function today(){const d=new Date();return new Date(d.getFullYear(),d.getMonth()
 function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function dots(d){return iso(d).replace(/-/g,".")}
 function tenure(s){const d=pd(s);if(!d)return"";const t=today();let m=(t.getFullYear()-d.getFullYear())*12+t.getMonth()-d.getMonth();if(t.getDate()<d.getDate())m--;if(m<0)return"";const y=Math.floor(m/12),r=m%12;return(y?y+" жил ":"")+(r||!y?r+" сар":"")}
+const VAC_FROM=2027;
+const vacShown=p=>{const d=pd(p.vacStart);return !!d&&d.getFullYear()>=VAC_FROM};
+const isNew=p=>{const d=pd(p.hired);if(!d)return false;const t=today(),m=(t.getFullYear()-d.getFullYear())*12+t.getMonth()-d.getMonth();return m>=0&&m<6};
 function onVac(p){const a=pd(p.vacStart),b=pd(p.vacEnd),t=today();return a&&b&&t>=a&&t<=b}
 const initials=p=>((p.ovog||"")[0]||"")+((p.ner||"")[0]||"");
 const avatar=(p,cls="av")=>PH(p.id)?`<img class="${cls}" alt="" src="${PH(p.id)}">`:`<span class="${cls}">${esc(initials(p))}</span>`;
@@ -317,8 +320,8 @@ function renderShifts(){
 }
 function card(p){
   const ph=String(p.phone||"").split(/\s+/).filter(Boolean).map(n=>`<a href="tel:${esc(n)}">${esc(n)}</a>`).join(", ")||"—";
-  const vac=p.vacStart?esc(p.vacStart)+(p.vacEnd?" – "+esc(p.vacEnd.slice(5)):""):"—";
-  const tags=(onVac(p)?`<span class="tag">Амралттай</span> `:"")+(!p.vacStart&&!p.vacEnd&&p.hired?`<span class="tag new">Шинэ</span>`:"");
+  const vac=vacShown(p)?esc(p.vacStart)+(p.vacEnd?" – "+esc(p.vacEnd.slice(5)):""):"—";
+  const tags=(onVac(p)?`<span class="tag">Амралттай</span> `:"")+(isNew(p)?`<span class="tag new">Шинэ</span>`:"");
   return `<article class="card" style="--sc:${COL[p.shift]}"><button class="avb" type="button" data-id="${esc(p.id)}" aria-label="${esc(p.ovog+" "+p.ner)} — хувийн мэдээлэл">${avatar(p)}</button>
    <div class="nm">${esc(p.ovog)} ${esc(p.ner)}</div>
    <div class="ti">${esc(p.title)}${tags?"<br>"+tags:""}</div>
@@ -341,7 +344,7 @@ function openPerson(p){
   openDlg(`<div class="hd" style="--sc:${COL[p.shift]}">${avatar(p,"big")}<div><h3>${esc(p.ovog)} ${esc(p.ner)}</h3><p>${esc(p.title)}</p><p>${esc(SN[p.shift])}</p></div></div>
    <dl>${row("Боловсрол",esc(p.edu))}${row("Мэргэжил",esc(p.prof))}${row("Гэрийн хаяг",esc(p.addr))}${row("Утас",tel)}
    ${row("Ажилд орсон",esc(p.hired)+(tenure(p.hired)?" ("+esc(tenure(p.hired))+")":""))}
-   ${row("Ээлжийн амралт",p.vacStart?esc(p.vacStart)+(p.vacEnd?" – "+esc(p.vacEnd):""):"")}${p.note?row("Тайлбар",esc(p.note)):""}</dl>`,COL[p.shift]);
+   ${row("Ээлжийн амралт",vacShown(p)?esc(p.vacStart)+(p.vacEnd?" – "+esc(p.vacEnd):""):"")}${p.note?row("Тайлбар",esc(p.note)):""}</dl>`,COL[p.shift]);
 }
 
 /* ---------- dialog ---------- */
