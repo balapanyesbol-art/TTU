@@ -55,22 +55,24 @@ main{padding:clamp(20px,3vw,40px) 0 60px}
 <main class="wrap">
 
 <style>
-#v-home{padding-top:16px}
-.hh{position:relative;border-radius:22px;overflow:hidden;display:flex;flex-direction:column;min-height:min(62vw,740px);padding:clamp(18px,3vw,34px);background:#101418 url(hero.jpg?v=3) center 50%/cover no-repeat}
-.hh::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,20,24,.72) 0,rgba(16,20,24,.15) 26%,rgba(16,20,24,0) 40%,rgba(16,20,24,0) 58%,rgba(16,20,24,.7) 100%)}
-.hh>*{position:relative}
-.hh h1{color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.4)}
-.hh #homeSub{color:#e9edf1;margin:0}
-.hh .tiles{margin-top:auto}
-.hh .tile{background:rgba(255,255,255,.9);color:#101418;border-color:rgba(255,255,255,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);min-height:0;padding:14px 18px;gap:4px;display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;column-gap:12px}
-.hh .tile .ic{width:40px;height:40px;grid-row:span 2}.hh .tile .ic svg{width:22px;height:22px}
-.hh .tile b{font-size:18px}.hh .tile>.mut{font-size:13px;grid-column:2}
-.hh .tile .big{font-size:28px;grid-column:3;grid-row:1/3;margin:0;text-align:right}.hh .tile .big small{display:block;margin:2px 0 0;font-size:12px}
-.hh .tile .mut{color:#4a5560}.hh .tile .big small{color:#4a5560}.hh .tile .ic{background:#eef1f4}
-.hh .tile:hover{background:#fff;border-color:#fff}
-@media(max-width:760px){.hh .tile{grid-template-columns:40px minmax(0,1fr) auto}.hh{min-height:0;padding:calc(75vw + 14px) 14px 14px;background-size:100% auto;background-position:top center}
-.hh::before{background:linear-gradient(180deg,rgba(16,20,24,0) 0,rgba(16,20,24,0) calc(75vw - 90px),#101418 calc(75vw + 10px))}
-.hh h1{margin-top:-64px}}
+body.homebg{background:#0f4c9a}
+body.homebg main{padding:0}
+.hb{position:relative;margin-inline:calc(50% - 50vw);min-height:calc(100vh - 59px);padding:clamp(36px,6vw,70px) max(4vw,14px) 60px;text-align:center;color:#fff;overflow:hidden;
+  background:radial-gradient(circle at 50% 10%,#1c66c2 0,#0f4c9a 55%,#0b3f83 100%)}
+.hb::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.9;background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800' preserveAspectRatio='xMidYMid slice'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.12' stroke-width='26'%3E%3Ccircle cx='1020' cy='380' r='560'/%3E%3Ccircle cx='140' cy='900' r='520'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='60' cy='60' r='2'/%3E%3Ccircle cx='220' cy='140' r='1.5'/%3E%3Ccircle cx='400' cy='60' r='1.6'/%3E%3Ccircle cx='980' cy='90' r='2'/%3E%3Ccircle cx='1130' cy='220' r='1.5'/%3E%3Ccircle cx='90' cy='420' r='1.8'/%3E%3Ccircle cx='1150' cy='560' r='2'/%3E%3Ccircle cx='320' cy='700' r='1.5'/%3E%3Ccircle cx='860' cy='740' r='1.8'/%3E%3Ccircle cx='640' cy='30' r='1.4'/%3E%3C/g%3E%3C/svg%3E") center/cover no-repeat}
+.hb>*{position:relative}
+.emb{width:clamp(96px,11vw,128px);margin:0 auto 14px}.emb svg{display:block;width:100%;filter:drop-shadow(0 6px 18px rgba(0,0,0,.25))}
+.hb h1{color:#fff;font-size:clamp(22px,3vw,34px);line-height:1.2;letter-spacing:.2px;margin:0 0 8px}
+.hb #homeSub{color:#cfe0f5;margin:0 0 30px;font-size:15px}
+.hb .tiles{max-width:940px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.hb .tile{background:#fff;color:#0d2a55;border:0;border-radius:26px;min-height:230px;padding:26px 18px;align-items:center;justify-content:center;text-align:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.18);transition:transform .15s}
+.hb .tile:hover{transform:translateY(-3px)}
+.hb .tile .ic{width:64px;height:64px;background:none}.hb .tile .ic svg{width:60px;height:60px}
+.hb .tile b{font-size:16px;line-height:1.25;font-weight:800;color:#0d2a55}
+.hb .tile .sm{font-size:11px;letter-spacing:.2px;color:#2d4a72;line-height:1.35;max-width:220px}
+.hb .tile .big{margin-top:6px;font-size:24px;color:#1d5fb8}.hb .tile .big small{display:block;color:#5b6f8c;font-size:11px;margin:0}
+@media(max-width:760px){.hb .tiles{grid-template-columns:1fr;gap:14px}.hb .tile{min-height:0;padding:20px}}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
 .tile{display:flex;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;text-decoration:none;color:inherit;min-height:200px;position:relative;overflow:hidden}
 .tile:hover{border-color:var(--ink)}
@@ -82,15 +84,17 @@ main{padding:clamp(20px,3vw,40px) 0 60px}
 @media(max-width:760px){.tiles{grid-template-columns:1fr}.tile{min-height:150px}}
 </style>
 <section id="v-home">
-  <div class="hh">
-  <h1>Тавантолгой өртөөний АТЛХ</h1>
-  <p class="mut" id="homeSub">Ажилтнууд, тээвэрлэлтийн төлөвлөгөө, зааварчилгаа нэг дор</p>
-  <div class="tiles">
-    <a class="tile" href="#staff"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.3 1.9 5 5"/></svg></span><b>Ажилтнууд</b><span class="mut">А, Б, В, Г ээлж, суурин, тооцооны хэсэг</span><span class="big" id="tStaff">—</span></a>
-    <a class="tile" href="#plan"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18"/><rect x="5" y="11" width="3" height="7"/><rect x="10.5" y="6" width="3" height="12"/><rect x="16" y="9" width="3" height="9"/></svg></span><b>Төлөвлөгөөт үзүүлэлт</b><span class="mut" id="tPlanSub">Тээвэрлэлтийн төлөвлөгөө ба гүйцэтгэл</span><span class="big" id="tPlan">—</span></a>
-    <a class="tile" href="#docs"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg></span><b>Зааварчилгаа, дүрэм журам</b><span class="mut">Танилцаж, "Танилцсан" товч дарна</span><span class="big" id="tDocs">—</span></a>
+  <div class="hb">
+    <div class="emb" aria-hidden="true"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="#fff"/><circle cx="60" cy="60" r="49" fill="none" stroke="#1d5fb8" stroke-width="3"/><circle cx="60" cy="60" r="42" fill="#e9f1fb"/>
+      <path d="M48 92 L57 30 M72 92 L63 30" stroke="#1d5fb8" stroke-width="5" stroke-linecap="round"/><path d="M49.5 82h21M51 70h18M52.6 58h14.8M54 47h12M55.3 37h9.4" stroke="#d23b3b" stroke-width="3.2" stroke-linecap="round"/><circle cx="60" cy="24" r="5" fill="#f2b707"/></svg></div>
+    <h1>ТАВАНТОЛГОЙ ӨРТӨӨНИЙ<br>АТЛХ</h1>
+    <p id="homeSub">Ажилтнууд, тээвэрлэлтийн төлөвлөгөө, зааварчилгаа нэг дор</p>
+    <div class="tiles">
+      <a class="tile" href="#staff"><span class="ic"><svg viewBox="0 0 48 48"><circle cx="18" cy="16" r="7" fill="#1d5fb8"/><path d="M5 40c1.5-8 6.5-12 13-12s11.5 4 13 12z" fill="#1d5fb8"/><circle cx="34" cy="18" r="5.5" fill="#d23b3b"/><path d="M28 29.5c1.8-.9 3.8-1.3 6-1.3 5.2 0 9 3.2 10 11.8H33" fill="#d23b3b"/></svg></span><b>АЖИЛТНУУД</b><span class="sm">А, Б, В, Г ЭЭЛЖ, СУУРИН, ТООЦООНЫ ХЭСЭГ</span><span class="big" id="tStaff">—</span></a>
+      <a class="tile" href="#plan"><span class="ic"><svg viewBox="0 0 48 48"><rect x="7" y="24" width="8" height="16" rx="2" fill="#1d5fb8"/><rect x="20" y="12" width="8" height="28" rx="2" fill="#d23b3b"/><rect x="33" y="18" width="8" height="22" rx="2" fill="#f2b707"/><path d="M5 43h38" stroke="#1d5fb8" stroke-width="3" stroke-linecap="round"/></svg></span><b>ТӨЛӨВЛӨГӨӨТ ҮЗҮҮЛЭЛТ</b><span class="sm" id="tPlanSub">ТЭЭВЭРЛЭЛТИЙН ТӨЛӨВЛӨГӨӨ БА ГҮЙЦЭТГЭЛ</span><span class="big" id="tPlan">—</span></a>
+      <a class="tile" href="#docs"><span class="ic"><svg viewBox="0 0 48 48"><path d="M11 5h18l9 9v29H11z" fill="#1d5fb8"/><path d="M29 5v9h9z" fill="#9cc0ea"/><path d="M17 24h15M17 30h15M17 36h10" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="37" cy="37" r="7" fill="#0f8a5f"/><path d="M33.5 37l2.5 2.5 4.5-5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>ЗААВАРЧИЛГАА, ДҮРЭМ ЖУРАМ</b><span class="sm">ТАНИЛЦАЖ, "ТАНИЛЦСАН" ТОВЧ ДАРНА</span><span class="big" id="tDocs">—</span></a>
+    </div>
   </div>
-</div>
 </section>
 
 <style>
@@ -310,6 +314,7 @@ function route(){
   if(h.startsWith("staff-")){sh=h.slice(6).toUpperCase();v=SN[sh]?"shift":"staff"}
   if(!["home","staff","shift","plan","docs"].includes(v))v="home";
   for(const s of ["home","staff","shift","plan","docs"])$("v-"+s).classList.toggle("hide",s!==v);
+  document.body.classList.toggle("homebg",v==="home");
   document.querySelectorAll(".top nav a").forEach(a=>a.setAttribute("aria-current",(v===a.dataset.s||(v==="shift"&&a.dataset.s==="staff"))?"page":"false"));
   if(v==="staff")renderShifts();
   if(v==="shift"){curShift=sh;$("q").value="";renderShift()}
