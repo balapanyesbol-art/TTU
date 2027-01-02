@@ -33,6 +33,9 @@ h2{font-size:24px;line-height:1.15;margin:0}
 .btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .scroll{overflow-x:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.nmb{display:block;width:100%;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:inherit;cursor:pointer}
+.nmb:hover{text-decoration:underline;color:var(--sc)}
+.nmb:focus-visible{outline:2px solid var(--sc);outline-offset:2px;border-radius:4px}
 </style>
 </head>
 <body>
@@ -350,7 +353,7 @@ function card(p){
   const vac=vacShown(p)?esc(p.vacStart)+(p.vacEnd?" – "+esc(p.vacEnd.slice(5)):""):"—";
   const tags=(onVac(p)?`<span class="tag">Амралттай</span> `:"")+(p.status==="туршилт"?`<span class="tag tr">Туршилт</span>`:p.status==="гэрээт"?`<span class="tag ge">Гэрээт</span>`:`<span class="tag new">Үндсэн</span>`);
   return `<article class="card" style="--sc:${COL[p.shift]}"><button class="avb" type="button" data-id="${esc(p.id)}" aria-label="${esc(p.ovog+" "+p.ner)} — хувийн мэдээлэл">${avatar(p)}</button>
-   <div class="nm">${esc(p.ovog)} ${esc(p.ner)}</div>
+   <button class="nm nmb" type="button" data-id="${esc(p.id)}">${esc(p.ovog)} ${esc(p.ner)}</button>
    <div class="ti">${esc(p.title)}${tags?"<br>"+tags:""}</div>
    <dl class="facts"><dt>Утас</dt><dd>${ph}</dd><dt>Ажилд орсон</dt><dd>${esc(p.hired||"—")}</dd><dt>Ээлжийн амралт</dt><dd>${vac}</dd></dl>
    ${p.note?`<div class="rem">${esc(p.note)}</div>`:""}${isAdmin()?`<button class="btn edb" type="button" data-id="${esc(p.id)}" style="grid-column:1/-1;margin-top:8px">Засах</button>`:""}</article>`;
@@ -365,7 +368,7 @@ function renderShift(){
   $("cards").innerHTML=rows.length?rows.map(card).join(""):`<p class="empty">“${esc(q)}” хайлтаар ажилтан олдсонгүй.</p>`;
 }
 $("q").addEventListener("input",renderShift);
-$("cards").addEventListener("click",e=>{const b=e.target.closest(".avb");if(b)openPerson(staff.find(p=>p.id===b.dataset.id))});
+$("cards").addEventListener("click",e=>{const b=e.target.closest(".avb,.nmb");if(b)openPerson(staff.find(p=>p.id===b.dataset.id))});
 function openPerson(p){
   const tel=String(p.phone||"").split(/\s+/).filter(Boolean).map(n=>`<a href="tel:${esc(n)}">${esc(n)}</a>`).join(", ")||"—";
   const row=(l,v)=>`<dt>${l}</dt><dd>${v||"—"}</dd>`;
