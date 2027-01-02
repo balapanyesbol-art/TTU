@@ -253,6 +253,17 @@ table.pt{width:100%;border-collapse:collapse;font-size:14px;margin-top:22px;back
 .dlg select,.dlg .bd input{height:46px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);font-size:16px;color:var(--ink)}
 .dlg .msg{font-size:14px;margin:4px 0 12px;min-height:1.4em}
 .dlg .msg.err{color:var(--bad)}.dlg .msg.ok{color:var(--ok)}
+.rep .rs{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.rep h4 span{color:var(--mut);font-weight:600;margin-left:6px}
+.rep .rc{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.rep .rh{margin:0 0 4px;font-size:13px;font-weight:800}.rep .rh.y{color:var(--ok)}.rep .rh.n{color:var(--bad)}
+.rep ul{list-style:none;padding:0;margin:0;columns:1;font-size:14px}
+.rep li{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed var(--line)}
+.rep li small{color:var(--mut);white-space:nowrap}.rep li.e{color:var(--mut);border:0}
+.rep .rf{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:4px}
+.rep .rf button{border:0;background:none;padding:0 14px;min-height:40px;cursor:pointer;font-weight:700;color:var(--mut)}
+.rep .rf button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media(max-width:520px){.rep .rc{grid-template-columns:1fr}}
 .rep h4{margin:16px 0 6px;font-size:15px}
 .rep ul{margin:0;padding-left:18px;font-size:14px;columns:2;column-gap:20px}
 @media(max-width:480px){.dlg .hd{flex-direction:column;text-align:center}.rep ul{columns:1}}
@@ -523,10 +534,18 @@ function openAck(d){
 function openRep(d){
   const k=docKey(d);
   if(!ACKS){openDlg(`<div class="hd"><h3>Тайлан</h3></div><div class="bd"><p>${ACK?"Бүртгэлийг ачаалж чадсангүй. Түр хүлээгээд дахин оролдоно уу.":"Бүртгэл тохируулагдаагүй байна."}</p></div>`);return}
-  const ids=ackedIds(k);
-  const sec=SH.map(([s,n])=>{const ps=staff.filter(p=>p.shift===s);const y=ps.filter(p=>ids.has(p.id)),no=ps.filter(p=>!ids.has(p.id));
-    return `<h4 style="color:${COL[s]}">${esc(n)} · ${y.length}/${ps.length}</h4>${no.length?`<p class="mut" style="margin:0 0 4px;font-size:13px">Танилцаагүй:</p><ul>${no.map(p=>`<li>${esc(p.ovog+" "+p.ner)}</li>`).join("")}</ul>`:`<p style="margin:0;color:var(--ok);font-size:14px">Бүгд танилцсан</p>`}`}).join("");
-  openDlg(`<div class="hd"><div><h3>${esc(d["Нэр"])}</h3><p>${ids.size}/${staff.length} ажилтан танилцсан</p></div></div><div class="bd rep">${sec}</div>`);
+  const when={};for(const a of ACKS)if(a.doc===k&&!when[a.id])when[a.id]=a.t;
+  const fd=t=>{const d=new Date(t);return isNaN(d)?"":dots(d)};
+  const yes=staff.filter(p=>p.id in when),no=staff.filter(p=>!(p.id in when));
+  const li=(p,ok)=>`<li class="${ok?"y":"n"}"><span>${esc(p.ovog+" "+p.ner)}</span>${ok&&fd(when[p.id])?`<small>${esc(fd(when[p.id]))}</small>`:""}</li>`;
+  const sec=SH.map(([s,n])=>{const ps=staff.filter(p=>p.shift===s);if(!ps.length)return"";const y=ps.filter(p=>p.id in when),nn=ps.filter(p=>!(p.id in when));
+    return `<div class="rs"><h4 style="color:${COL[s]}">${esc(n)} <span>${y.length}/${ps.length}</span></h4>
+     <div class="rc"><div><p class="rh y">Танилцсан (${y.length})</p><ul>${y.map(p=>li(p,1)).join("")||'<li class="e">—</li>'}</ul></div>
+     <div><p class="rh n">Танилцаагүй (${nn.length})</p><ul>${nn.map(p=>li(p,0)).join("")||'<li class="e">Бүгд танилцсан</li>'}</ul></div></div></div>`}).join("");
+  openDlg(`<div class="hd"><div><h3>${esc(d["Нэр"])}</h3><p>Танилцсан: ${yes.length} · Танилцаагүй: ${no.length} · Нийт ${staff.length}</p></div></div>
+   <div class="bd rep"><div class="rf" id="rf"><button type="button" data-f="all" aria-pressed="true">Бүгд</button><button type="button" data-f="y" aria-pressed="false">Танилцсан</button><button type="button" data-f="n" aria-pressed="false">Танилцаагүй</button></div>${sec}</div>`);
+  $("rf").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const f=b.dataset.f;$("rf").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+    $("dlg").querySelectorAll(".rc>div").forEach(c=>{const isY=c.querySelector(".rh.y");c.classList.toggle("hide",f!=="all"&&((f==="y")!==!!isY))})});
 }
 
 /* ---------- home ---------- */
