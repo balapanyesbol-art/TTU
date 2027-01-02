@@ -360,7 +360,7 @@ function openPerson(p){
   const tel=String(p.phone||"").split(/\s+/).filter(Boolean).map(n=>`<a href="tel:${esc(n)}">${esc(n)}</a>`).join(", ")||"—";
   const row=(l,v)=>`<dt>${l}</dt><dd>${v||"—"}</dd>`;
   openDlg(`<div class="hd" style="--sc:${COL[p.shift]}">${avatar(p,"big")}<div><h3>${esc(p.ovog)} ${esc(p.ner)}</h3><p>${esc(p.title)}</p><p>${esc(SN[p.shift])} · ${p.status==="туршилт"?"Туршилтын хугацаатай":p.status==="гэрээт"?"Гэрээт ажилтан":"Үндсэн ажилтан"}</p></div></div>
-   <dl>${row("Боловсрол",esc(p.edu))}${row("Мэргэжил",esc(p.prof))}${row("Гэрийн хаяг",esc(p.addr))}${row("Утас",tel)}
+   <dl>${row("Боловсрол",esc(p.edu))}${row("Мэргэжил",esc(p.prof))}${row("Оршин суугаа",esc(p.addr))}${row("Утас",tel)}
    ${row("Ажилд орсон",esc(p.hired)+(tenure(p.hired)?" ("+esc(tenure(p.hired))+")":""))}
    ${row("Ээлжийн амралт",vacShown(p)?esc(p.vacStart)+(p.vacEnd?" – "+esc(p.vacEnd):""):"")}${p.note?row("Тайлбар",esc(p.note)):""}</dl>`,COL[p.shift]);
 }
@@ -591,7 +591,7 @@ async function shrink(file){const img=await createImageBitmap(file);const s=Math
   c.getContext("2d").drawImage(img,(img.width-s)/2,Math.max(0,(img.height-s)*.25),s,s,0,0,300,300);return c.toDataURL("image/jpeg",.82)}
 function openStaffEd(p){
   const isNew=!p;p=p||{shift:curShift};
-  const F=[["ovog","Овог"],["ner","Нэр"],["title","Албан тушаал","w"],["phone","Утас"],["hired","Ажилд орсон (2025.05.21)"],["vacStart","Ээлжийн амралт эхэлсэн"],["vacEnd","Ээлжийн амралт дууссан"],["edu","Боловсрол","w"],["prof","Мэргэжил","w"],["addr","Гэрийн хаяг","w"],["note","Тайлбар","w"]];
+  const F=[["ovog","Овог"],["ner","Нэр"],["title","Албан тушаал","w"],["phone","Утас"],["hired","Ажилд орсон (2025.05.21)"],["vacStart","Ээлжийн амралт эхэлсэн"],["vacEnd","Ээлжийн амралт дууссан"],["edu","Боловсрол","w"],["prof","Мэргэжил","w"],["addr","Оршин суугаа аймаг, хот","w"],["note","Тайлбар","w"]];
   let photo=null;
   openDlg(`<div class="hd" style="--sc:${COL[p.shift]}"><span id="seAv">${avatar(p,"big")}</span><div><h3>${isNew?"Шинэ ажилтан":esc(p.ovog+" "+p.ner)}</h3><p><label class="btn" style="background:#fff;color:#101418;margin:8px 0 0;display:inline-flex;flex-direction:row">Зураг солих<input type="file" accept="image/*" id="seP" class="hide"></label></p></div></div>
    <form class="bd" id="seF"><div class="fg2"><label>Ээлж<select id="se_shift">${SH.map(([k,n])=>`<option value="${k}"${k===p.shift?" selected":""}>${esc(n)}</option>`).join("")}</select></label>
