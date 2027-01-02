@@ -49,7 +49,7 @@ main{padding:clamp(20px,3vw,40px) 0 60px}
 </style>
 <header class="top"><div class="wrap">
   <a class="brand" href="#home"><i></i>Тавантолгой өртөө · АТЛХ</a>
-  <nav><a href="#staff" data-s="staff">Ажилтнууд</a><a href="#plan" data-s="plan">Төлөвлөгөөт үзүүлэлт</a><a href="#docs" data-s="docs">Зааварчилгаа, журам</a></nav>
+  <nav></nav>
 </div></header>
 
 <main class="wrap">
@@ -320,7 +320,7 @@ function route(){
   if(v==="shift"){curShift=sh;$("q").value="";renderShift()}
   if(v==="plan")renderPlanView();
   if(v==="docs")renderDocs();
-  closeDlg();window.scrollTo(0,0);
+  if(h!=="admin")closeDlg();else if(typeof isAdmin==="function"&&!isAdmin()){try{sessionStorage.setItem("adm","1")}catch(e){};paintAdmin();openLogin()}window.scrollTo(0,0);
 }
 window.addEventListener("hashchange",route);
 
@@ -559,9 +559,12 @@ function toCsv(text,cols,rows,keep){const com=text.split(/\r?\n/).filter(l=>l.tr
 /* top bar button */
 const nav=document.querySelector(".top nav");
 const ab=document.createElement("button");ab.type="button";ab.className="btn";ab.style.cssText="min-height:38px;margin-left:6px;font-size:14px";nav.after(ab);
-function paintAdmin(){ab.textContent=isAdmin()?"Засварлах горим · Гарах":"Засварлах";ab.classList.toggle("pri",isAdmin());
+const admWanted=()=>{try{if(location.hash.toLowerCase()==="#admin"){sessionStorage.setItem("adm","1")}return sessionStorage.getItem("adm")==="1"}catch(e){return location.hash.toLowerCase()==="#admin"}};
+function paintAdmin(){ab.textContent="Засварлах";ab.classList.toggle("pri",isAdmin());ab.classList.toggle("hide",!isAdmin()&&!admWanted());
   document.querySelectorAll(".adm").forEach(x=>x.classList.toggle("hide",!isAdmin()))}
-ab.addEventListener("click",()=>{if(isAdmin()){try{localStorage.removeItem("ghTok")}catch(e){};paintAdmin();route();return}openLogin()});
+ab.addEventListener("click",()=>{if(isAdmin()){openDlg(`<div class="hd"><h3>Засварлах горим</h3></div><div class="bd"><p style="margin-top:0">Та засварлах горимд нэвтэрсэн байна. Ажилтан, төлөвлөгөө, журмын хуудсууд дээр засах товчнууд харагдана.</p><button class="btn" type="button" id="lgOut" style="color:var(--bad)">Засварлах горимоос гарах</button></div>`);
+  $("lgOut").addEventListener("click",()=>{try{localStorage.removeItem("ghTok");sessionStorage.removeItem("adm")}catch(e){};closeDlg();paintAdmin();route()});return}openLogin()});
+
 function openLogin(){
   openDlg(`<div class="hd"><h3>Засварлах горимд нэвтрэх</h3></div><form class="bd" id="lgF">
    <p style="margin-top:0;font-size:14px">GitHub дээр үүсгэсэн түлхүүрээ (token) оруулна. Түлхүүр зөвхөн энэ төхөөрөмжид хадгалагдана.</p>
